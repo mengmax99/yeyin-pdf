@@ -14,30 +14,57 @@ permissions:
 jobs:
   mirror:
     runs-on: ubuntu-latest
+    env:
+      GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Create Gitee repository if needed
-        env:
-          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+      - name: Resolve Gitee account
+        id: gitee
+        if: env.GITEE_TOKEN != ''
         run: |
-          if [ -z "$GITEE_TOKEN" ]; then
-            echo "GITEE_TOKEN is not configured; skipping."
-            exit 0
+          user=$(curl -sS "https://gitee.com/api/v5/user?access_token=$GITEE_TOKEN" | jq -r '.login // empty')
+          if [ -z "$user" ]; then
+            echo "::error::Gitee token is invalid or cannot read the account."
+            exit 1
           fi
-          curl -sS -X POST "https://gitee.com/api/v5/user/repos?access_token=$GITEE_TOKEN" \
-            -H "Content-Type: application/json" \
-            -d '{"name":"Yeyin PDF 页隐 PDF","path":"yeyin-pdf","description":"Yeyin PDF 页隐 PDF - local-first PDF mosaic, redaction and watermark tool","private":false,"auto_init":false}' \
-            > /dev/null || true
+          echo "Gitee account: $user"
+          echo "user=$user" >> "$GITHUB_OUTPUT"
 
-      - name: Push branches and tags to Gitee
+      - name: Ensure Gitee repository exists
+        if: env.GITEE_TOKEN != '' && steps.gitee.outputs.user != ''
         env:
-          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          GITEE_USER: ${{ steps.gitee.outputs.user }}
         run: |
-          if [ -z "$GITEE_TOKEN" ]; then
-            echo "GITEE_TOKEN is not configured; skipping."
+          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+            "https://gitee.com/api/v5/repos/$GITEE_USER/yeyin-pdf?access_token=$GITEE_TOKEN")
+          if [ "$status" = "200" ]; then
+            echo "Repository already exists."
             exit 0
           fi
-          git push --mirror "https://mengmax99:${GITEE_TOKEN}@gitee.com/mengmax99/yeyin-pdf.git"
+          body=$(jq -nc \
+            --arg name "Yeyin PDF 页隐 PDF" \
+            --arg desc "Yeyin PDF 页隐 PDF - local-first PDF mosaic, redaction and watermark tool" \
+            '{name:$name,path:"yeyin-pdf",description:$desc,private:false,auto_init:false}')
+          status=$(curl -sS -o /tmp/gitee-create.json -w '%{http_code}' \
+            -X POST "https://gitee.com/api/v5/user/repos?access_token=$GITEE_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "$body")
+          if [ "$status" != "200" ] && [ "$status" != "201" ]; then
+            echo "::error::Gitee repository creation failed (HTTP $status)."
+            cat /tmp/gitee-create.json
+            exit 1
+          fi
+          echo "Created repository."
+
+      - name: Push main and tags to Gitee
+        if: env.GITEE_TOKEN != '' && steps.gitee.outputs.user != ''
+        env:
+          GITEE_USER: ${{ steps.gitee.outputs.user }}
+        run: |
+          git fetch origin +refs/heads/main:refs/remotes/origin/main
+          url="https://${GITEE_USER}:${GITEE_TOKEN}@gitee.com/${GITEE_USER}/yeyin-pdf.git"
+          git push "$url" refs/remotes/origin/main:refs/heads/main
+          git push "$url" --tags

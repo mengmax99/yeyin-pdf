@@ -10,6 +10,11 @@ $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
 $token = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
 [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
 
+$me = Invoke-RestMethod -Uri "https://gitee.com/api/v5/user?access_token=$token" -Method Get
+$User = $me.login
+if (-not $User) { throw "Gitee token is invalid or cannot read the account." }
+Write-Host "Gitee account: $User"
+
 $cnName = "$([char]0x9875)$([char]0x9690) PDF"
 $body = @{
     name = "Yeyin PDF $cnName"
