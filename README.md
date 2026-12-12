@@ -383,6 +383,14 @@ git push -u gitee main
 
 之后同步只需 `git push github main` 和 `git push gitee main`。Gitee 推送需要账号令牌；也可以在 Gitee 使用「从 GitHub 导入仓库」后手动同步。
 
+Gitee 首次创建仓库可运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\publish_gitee.ps1
+```
+
+按提示输入 Gitee 私人令牌（个人设置 → 私人令牌，勾选 `projects` 权限）。令牌只在内存中使用，推送阶段按 Git 提示登录 Gitee。
+
 两边的 Release 上传同一组产物：`页隐PDF-v1.6.0.exe`、`pdfmosaic-1.6.0-docker.tar.gz`、`pdfmosaic.fpk`。
 
 `fnpack` 官方文档：<https://developer.fnnas.com/docs/cli/fnpack/>
