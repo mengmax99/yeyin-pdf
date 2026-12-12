@@ -10,10 +10,10 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Docker%20%7C%20fnOS-3476e8)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-7764d9)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-support%20development-e05d7b)](#赞助)
-[![Gitee](https://gitee.com/mengmax99/yeyin-pdf/badge/star.svg?theme=dark)](https://gitee.com/mengmax99/yeyin-pdf)
+[![Gitee](https://gitee.com/max-zzz99/yeyin-pdf/badge/star.svg?theme=dark)](https://gitee.com/max-zzz99/yeyin-pdf)
 
 **GitHub：** [mengmax99/yeyin-pdf](https://github.com/mengmax99/yeyin-pdf)<br>
-**Gitee（国内镜像）：** [mengmax99/yeyin-pdf](https://gitee.com/mengmax99/yeyin-pdf)（代码、安装包与发布说明同步更新，国内下载更快）
+**Gitee（国内镜像）：** [max-zzz99/yeyin-pdf](https://gitee.com/max-zzz99/yeyin-pdf)（代码、安装包与发布说明同步更新，国内下载更快）
 
 <p>
   <img src="docs/logo.svg" width="64" alt="页隐 PDF 标志：双层纸页，后页白纸带橙色打码条，前页橙色折角与深色负形像素 Z">
@@ -76,7 +76,7 @@
 
 **Gitee Releases（国内镜像）**
 
-- 发布页：<https://gitee.com/mengmax99/yeyin-pdf/releases>
+- 发布页：<https://gitee.com/max-zzz99/yeyin-pdf/releases>
 - 与 GitHub 同步提供上述三个文件，国内下载更快
 - 代码、发布说明与 GitHub 保持同步
 
@@ -431,7 +431,7 @@ gh variable set ACR_NAMESPACE -R mengmax99/yeyin-pdf --body "mengmax99"
 
 ```powershell
 git remote add github https://github.com/mengmax99/yeyin-pdf.git
-git remote add gitee https://gitee.com/mengmax99/yeyin-pdf.git
+git remote add gitee https://gitee.com/max-zzz99/yeyin-pdf.git
 git push -u github main
 git push -u gitee main
 ```
@@ -460,7 +460,7 @@ GitHub Actions 也可以自动镜像：在仓库 Secrets 添加 `GITEE_TOKEN`（
 
 ## 参与贡献
 
-欢迎在 [GitHub Issues](https://github.com/mengmax99/yeyin-pdf/issues) 或 [Gitee Issues](https://gitee.com/mengmax99/yeyin-pdf/issues) 提交问题、复现步骤和建议。提交代码前请先开 Issue 说明改动范围，避免重复工作。
+欢迎在 [GitHub Issues](https://github.com/mengmax99/yeyin-pdf/issues) 或 [Gitee Issues](https://gitee.com/max-zzz99/yeyin-pdf/issues) 提交问题、复现步骤和建议。提交代码前请先开 Issue 说明改动范围，避免重复工作。
 
 ## 赞助
 

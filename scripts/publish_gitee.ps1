@@ -1,5 +1,5 @@
 param(
-    [string]$User = "mengmax99",
+    [string]$User = "max-zzz99",
     [string]$RepoPath = "yeyin-pdf"
 )
 
@@ -32,9 +32,12 @@ try {
     Write-Host "Repository create skipped: $($_.Exception.Message)"
 }
 
-$token = $null
-[GC]::Collect()
-
 git remote remove gitee 2>$null
 git remote add gitee "https://gitee.com/$User/$RepoPath.git"
-git push -u gitee main
+
+$pushUrl = "https://${User}:${token}@gitee.com/${User}/${RepoPath}.git"
+git -c credential.helper= push "$pushUrl" main
+git -c credential.helper= push "$pushUrl" --tags
+
+$token = $null
+[GC]::Collect()

@@ -7,7 +7,7 @@ Author: [Max-Zzz](https://github.com/mengmax99)
 **Languages:** [简体中文](README.md) · English · [Français](README.fr.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
 **GitHub:** [mengmax99/yeyin-pdf](https://github.com/mengmax99/yeyin-pdf)<br>
-**Gitee (China mirror):** [mengmax99/yeyin-pdf](https://gitee.com/mengmax99/yeyin-pdf) — code, release assets and release notes are mirrored for faster downloads in mainland China.
+**Gitee (China mirror):** [max-zzz99/yeyin-pdf](https://gitee.com/max-zzz99/yeyin-pdf) — code, release assets and release notes are mirrored for faster downloads in mainland China.
 
 > This page is a condensed overview. The [Chinese README](README.md) contains the full documentation.
 >
@@ -50,7 +50,7 @@ See the [Chinese README](README.md#界面预览) for desktop and web screenshots
 <https://github.com/mengmax99/yeyin-pdf/releases>
 
 **Gitee Releases (China mirror)**
-<https://gitee.com/mengmax99/yeyin-pdf/releases>
+<https://gitee.com/max-zzz99/yeyin-pdf/releases>
 
 Both release pages provide the same assets:
 
@@ -125,7 +125,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed `
 
 ## Contributing
 
-Report bugs and suggestions through [GitHub Issues](https://github.com/mengmax99/yeyin-pdf/issues) or [Gitee Issues](https://gitee.com/mengmax99/yeyin-pdf/issues). Please open an issue before starting a large change.
+Report bugs and suggestions through [GitHub Issues](https://github.com/mengmax99/yeyin-pdf/issues) or [Gitee Issues](https://gitee.com/max-zzz99/yeyin-pdf/issues). Please open an issue before starting a large change.
 
 ## Sponsorship
 

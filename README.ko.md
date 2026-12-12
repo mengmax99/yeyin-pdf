@@ -7,7 +7,7 @@
 **언어:** [简体中文](README.md) · [English](README.en.md) · [Français](README.fr.md) · 한국어 · [日本語](README.ja.md)
 
 **GitHub:** [mengmax99/yeyin-pdf](https://github.com/mengmax99/yeyin-pdf)<br>
-**Gitee(중국 미러):** [mengmax99/yeyin-pdf](https://gitee.com/mengmax99/yeyin-pdf) — 코드, 배포 파일, 릴리스 노트를 동기화하여 중국 본토에서 더 빠르게 내려받을 수 있습니다.
+**Gitee(중국 미러):** [max-zzz99/yeyin-pdf](https://gitee.com/max-zzz99/yeyin-pdf) — 코드, 배포 파일, 릴리스 노트를 동기화하여 중국 본토에서 더 빠르게 내려받을 수 있습니다.
 
 > 이 문서는 간단한 개요입니다. 전체 문서는 [중국어 README](README.md)에 있습니다.
 >
@@ -50,7 +50,7 @@ Yeyin PDF는 PDF를 공유하기 전에 민감한 정보를 제거하는 로컬 
 <https://github.com/mengmax99/yeyin-pdf/releases>
 
 **Gitee Releases(중국 미러)**
-<https://gitee.com/mengmax99/yeyin-pdf/releases>
+<https://gitee.com/max-zzz99/yeyin-pdf/releases>
 
 두 페이지에서 동일한 파일을 제공합니다:
 
@@ -125,7 +125,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed `
 
 ## 기여
 
-버그와 제안은 [GitHub Issues](https://github.com/mengmax99/yeyin-pdf/issues) 또는 [Gitee Issues](https://gitee.com/mengmax99/yeyin-pdf/issues)에 남겨 주세요. 큰 변경 전에는 먼저 이슈를 열어 주세요.
+버그와 제안은 [GitHub Issues](https://github.com/mengmax99/yeyin-pdf/issues) 또는 [Gitee Issues](https://gitee.com/max-zzz99/yeyin-pdf/issues)에 남겨 주세요. 큰 변경 전에는 먼저 이슈를 열어 주세요.
 
 ## 후원
 
