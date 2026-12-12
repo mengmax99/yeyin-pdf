@@ -177,7 +177,7 @@ $env:PDFMOSAIC_PULL_POLICY="never"
 docker compose -f docker-compose.pull.yml up -d
 ```
 
-离线包 SHA-256：`6314e914a7233ddb1bd31f7fdfc059a2da5dce63fc3ccfd25e6ca7496ccb3173`
+离线包 SHA-256：`d19e5249de9a2fcb20b3e8244536ffc8cd4f6f50fb314e1f9b27d3cfd4c23d24`
 
 容器启动后，浏览器打开：
 
