@@ -1,19 +1,30 @@
 # 页隐 PDF · Yeyin PDF
 
+**本地优先、可验证的 PDF 隐私处理工具。**
+
+作者 / Author：[Max-Zzz](https://github.com/mengmax99)
+
+**语言 / Languages：** 简体中文 · [English](README.en.md) · [Français](README.fr.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
+
+![Version](https://img.shields.io/badge/version-1.6.0-ef7d57)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Docker%20%7C%20fnOS-3476e8)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-7764d9)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/sponsor-support%20development-e05d7b)](#赞助)
+[![Gitee](https://gitee.com/mengmax99/yeyin-pdf/badge/star.svg?theme=dark)](https://gitee.com/mengmax99/yeyin-pdf)
+
+**GitHub：** [mengmax99/yeyin-pdf](https://github.com/mengmax99/yeyin-pdf)<br>
+**Gitee（国内镜像）：** [mengmax99/yeyin-pdf](https://gitee.com/mengmax99/yeyin-pdf)（代码、安装包与发布说明同步更新，国内下载更快）
+
 <p>
   <img src="docs/logo.svg" width="64" alt="页隐 PDF 标志：双层纸页，后页白纸带橙色打码条，前页橙色折角与深色负形像素 Z">
 </p>
-
-> 作者：**Max-Zzz** · 本地优先，文件不上传互联网
 
 **页隐**（取「隐于页」之意）是一款像素风界面的 PDF 隐私处理工具：在页面上框选打马赛克、按手机号/身份证号/邮箱/正则自动打码、添加文字或图片水印、压缩、AES-256 加密导出。
 同一套服务端同时提供 **Windows 桌面版**、**Docker / Web 版** 和 **飞牛 fnOS 安装包**。
 
 当前版本：**v1.6.0**
 
-代码仓库：[GitHub](https://github.com/mengmax99/yeyin-pdf) · [Gitee](https://gitee.com/mengmax99/yeyin-pdf)。两边仓库路径均为 `yeyin-pdf`，Gitee 展示名为「页隐 PDF」。
-
-## 功能
+## 核心能力
 
 - **框选马赛克**：在页面拖动框选，立即预览并写入导出；可移动、删除、撤销、清除本页/全部，或把本页框应用到所有页。
 - **自动打码**：内置手机号、身份证号、邮箱预设，也支持自定义正则；跨页搜索并打码，按字符定位，只框住号码/邮箱本身，不会连带前面的“手机号：”等标签；误选框可点选删除。
@@ -27,25 +38,47 @@
 - **关于与赞助**：桌面版与 Web 端均提供「关于」页，展示版本、开源许可与微信支付/支付宝/爱发电收款码；点击单张收款码可单独放大查看。
 - **全程本地**：没有云端接口、没有遥测；密码只在内存中使用，不写日志和磁盘。
 
-## 截图
+## 界面预览
 
-桌面版：
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/desktop.png"><img src="docs/desktop.png" alt="桌面版深色主题"></a><br>
+      <sub>桌面版 · 深色主题</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/desktop-light.png"><img src="docs/desktop-light.png" alt="桌面版白天主题"></a><br>
+      <sub>桌面版 · 白天主题</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/web.png"><img src="docs/web.png" alt="Web / Docker 版深色主题"></a><br>
+      <sub>Web / Docker · 深色主题</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/web-light.png"><img src="docs/web-light.png" alt="Web 英文界面白天主题"></a><br>
+      <sub>Web / English · 白天主题</sub>
+    </td>
+  </tr>
+</table>
 
-![桌面版](docs/desktop.png)
+## 快速开始
 
-桌面版白天主题：
+### 下载
 
-![桌面版白天主题](docs/desktop-light.png)
+**GitHub Releases（国际）**
 
-Web / fnOS 版：
+- 发布页：<https://github.com/mengmax99/yeyin-pdf/releases>
+- `YeyinPDF-v1.6.0.exe`：Windows 便携版，双击运行
+- `pdfmosaic-1.6.0-docker.tar.gz`：Docker 离线镜像
+- `pdfmosaic.fpk`：飞牛 fnOS 安装包
 
-![Web 版](docs/web.png)
+**Gitee Releases（国内镜像）**
 
-英文界面 + 白天主题：
-
-![Web 英文界面与白天主题](docs/web-light.png)
-
-## 安装与运行
+- 发布页：<https://gitee.com/mengmax99/yeyin-pdf/releases>
+- 与 GitHub 同步提供上述三个文件，国内下载更快
+- 代码、发布说明与 GitHub 保持同步
 
 ### Windows 便携版（推荐，免安装）
 
@@ -401,6 +434,10 @@ powershell -ExecutionPolicy Bypass -File .\scripts\publish_gitee.ps1
 - 打开密码与导出密码只保存在内存中；导出加密使用 AES-256，并在保存前重新打开校验。
 - 请牢记 PDF 密码：密码无法找回，丢失后文件无法打开。
 
+## 参与贡献
+
+欢迎在 [GitHub Issues](https://github.com/mengmax99/yeyin-pdf/issues) 或 [Gitee Issues](https://gitee.com/mengmax99/yeyin-pdf/issues) 提交问题、复现步骤和建议。提交代码前请先开 Issue 说明改动范围，避免重复工作。
+
 ## 赞助
 
 页隐 PDF 由 **Max-Zzz** 利用业余时间开发和维护。赞助完全自愿，用于支持后续功能开发、测试和长期维护；赞助不等于购买商业授权或优先技术支持。
@@ -419,11 +456,22 @@ powershell -ExecutionPolicy Bypass -File .\scripts\publish_gitee.ps1
 
 请只使用本仓库中展示的收款码；付款前核对仓库地址和作者。Fork 或转载页面可能替换二维码，请注意分辨。
 
+## 项目成长
+
+[![Star History Chart](https://api.star-history.com/svg?repos=mengmax99/yeyin-pdf&type=Date)](https://star-history.com/#mengmax99/yeyin-pdf&Date)
+
+![GitHub stars](https://img.shields.io/github/stars/mengmax99/yeyin-pdf)
+![GitHub forks](https://img.shields.io/github/forks/mengmax99/yeyin-pdf)
+
 ## 许可证与第三方组件
 
 本项目以 **GNU AGPL-3.0** 发布，详见 [LICENSE](LICENSE)。选择 AGPL 是因为核心 PDF 引擎 **PyMuPDF** 采用 AGPL-3.0；如果你需要在闭源商业产品中使用，请自行向 Artifex 获取 PyMuPDF 商业许可。
 
 第三方组件、字体授权与出处见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+## English summary
+
+Yeyin PDF is a local-first PDF privacy tool with a pixel-art interface: mosaic selection, automatic redaction, text/image watermarks, compression, and AES-256 encrypted export. It runs on Windows as a portable `.exe`, as a Docker / Web service, and as a fnOS package. No cloud, no telemetry; passwords stay in memory. See [README.en.md](README.en.md) for the English overview.
 
 ---
 
