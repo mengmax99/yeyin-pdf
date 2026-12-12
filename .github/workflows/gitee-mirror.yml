@@ -104,11 +104,13 @@ jobs:
           if [ -z "$name" ]; then
             name="Yeyin PDF $tag"
           fi
-          payload=$(printf '%s\n\n---\n\nGitee 镜像：https://gitee.com/%s/yeyin-pdf\n' "$body" "$GITEE_USER" | jq -Rs --arg tag "$tag" --arg name "$name" '{tag_name:$tag, name:$name, body:.}')
+          payload=$(printf '%s\n\n---\n\nGitee 镜像：https://gitee.com/%s/yeyin-pdf\n' "$body" "$GITEE_USER")
           status=$(curl -sS -o /tmp/gitee-release.json -w '%{http_code}' \
-            -X PATCH "https://gitee.com/api/v5/repos/$GITEE_USER/yeyin-pdf/releases/$id?access_token=$GITEE_TOKEN" \
-            -H "Content-Type: application/json" \
-            -d "$payload")
+            -X PATCH "https://gitee.com/api/v5/repos/$GITEE_USER/yeyin-pdf/releases/$id" \
+            --data-urlencode "access_token=$GITEE_TOKEN" \
+            --data-urlencode "tag_name=$tag" \
+            --data-urlencode "name=$name" \
+            --data-urlencode "body=$payload")
           if [ "$status" != "200" ]; then
             echo "::error::Gitee release notes update failed (HTTP $status)."
             cat /tmp/gitee-release.json
