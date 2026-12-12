@@ -414,6 +414,17 @@ powershell -ExecutionPolicy Bypass -File .\web\publish.ps1 `
 
 未配置这些值时，工作流只发布 GHCR，不会报错。
 
+也可以在本机执行（`ACR_PASSWORD` 会提示输入，不回显）：
+
+```powershell
+gh secret set ACR_REGISTRY --body "registry.cn-hangzhou.aliyuncs.com"
+gh secret set ACR_USERNAME --body "<阿里云账号>"
+gh secret set ACR_PASSWORD
+gh variable set ACR_NAMESPACE --body "<命名空间>"
+```
+
+先在阿里云容器镜像服务创建命名空间，并在「访问凭证」中设置固定密码。
+
 ### 同步 GitHub / Gitee
 
 两个远程仓库使用同一提交历史，分支均为 `main`。首次发布时：
