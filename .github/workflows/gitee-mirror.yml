@@ -1,0 +1,43 @@
+name: Mirror to Gitee
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create Gitee repository if needed
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          if [ -z "$GITEE_TOKEN" ]; then
+            echo "GITEE_TOKEN is not configured; skipping."
+            exit 0
+          fi
+          curl -sS -X POST "https://gitee.com/api/v5/user/repos?access_token=$GITEE_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d '{"name":"Yeyin PDF | 页隐 PDF","path":"yeyin-pdf","description":"Yeyin PDF | local-first PDF mosaic, redaction and watermark tool","private":false,"auto_init":false}' \
+            > /dev/null || true
+
+      - name: Push branches and tags to Gitee
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          if [ -z "$GITEE_TOKEN" ]; then
+            echo "GITEE_TOKEN is not configured; skipping."
+            exit 0
+          fi
+          git push --mirror "https://mengmax99:${GITEE_TOKEN}@gitee.com/mengmax99/yeyin-pdf.git"

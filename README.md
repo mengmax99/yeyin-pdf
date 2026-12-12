@@ -446,6 +446,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\publish_gitee.ps1
 
 按提示输入 Gitee 私人令牌（个人设置 → 私人令牌，勾选 `projects` 权限）。令牌只在内存中使用，推送阶段按 Git 提示登录 Gitee。
 
+GitHub Actions 也可以自动镜像：在仓库 Secrets 添加 `GITEE_TOKEN`（同一类 Gitee 私人令牌），之后推送 `main` 或 `v*` 标签会自动创建/同步 Gitee 仓库；未配置时该工作流直接跳过。
+
 两边的 Release 上传同一组产物：`YeyinPDF-v1.6.0.exe`、`pdfmosaic-1.6.0-docker.tar.gz`、`pdfmosaic.fpk`。
 
 `fnpack` 官方文档：<https://developer.fnnas.com/docs/cli/fnpack/>
