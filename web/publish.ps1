@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $localImage = "pdf-mosaic-tool:$Tag"
-$remoteImage = "$Registry/$Repository:$Tag"
+$remoteImage = "$Registry/${Repository}:$Tag"
 
 Write-Host "Building $localImage"
 docker build --build-arg "BASE_IMAGE=$BaseImage" --build-arg "PIP_INDEX_URL=$PipIndex" -t $localImage ./web
