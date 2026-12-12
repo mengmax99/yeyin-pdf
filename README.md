@@ -124,8 +124,9 @@ docker compose version
 | --- | --- | --- | --- | --- |
 | GitHub Container Registry | `ghcr.io/mengmax99/pdf-mosaic-tool` | `1.6.0`、`latest` | linux/amd64、linux/arm64 | 公开 |
 | 阿里云 ACR（杭州） | `crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool` | `1.6.0`、`latest` | linux/amd64、linux/arm64 | 公开 |
+| Docker Hub | `docker.io/mengmax99/pdf-mosaic-tool` | `1.6.0`、`latest` | linux/amd64、linux/arm64 | 公开 |
 
-`latest` 与 `1.6.0` 指向同一镜像 digest，两个仓库内容一致；均可匿名拉取，无需 `docker login`。
+`latest` 与 `1.6.0` 指向同一镜像 digest，三个仓库内容一致；均可匿名拉取，无需 `docker login`。
 
 #### 1. 启动服务
 
@@ -134,7 +135,7 @@ docker compose version
 | 方式 | 适用场景 | 命令 |
 | --- | --- | --- |
 | 本地构建 | 有源码、需要改代码 | `docker compose up -d --build` |
-| 直接拉取 | 能访问 GHCR 或阿里云 ACR | `docker compose -f docker-compose.pull.yml up -d` |
+| 直接拉取 | 能访问 GHCR、阿里云 ACR 或 Docker Hub | `docker compose -f docker-compose.pull.yml up -d` |
 | 离线镜像 | NAS、内网、国内网络不稳 | `docker load` 后使用拉取命令 |
 
 以下操作默认在项目的 `web` 目录执行：
@@ -172,7 +173,14 @@ docker compose -f docker-compose.pull.yml up -d
 docker compose -f docker-compose.pull.yml up -d
 ```
 
-两个仓库均为公开镜像，无需 `docker login`；使用自有私有仓库时再登录。
+Docker Hub 同样可直接拉取：
+
+```powershell
+$env:PDFMOSAIC_IMAGE="docker.io/mengmax99/pdf-mosaic-tool:1.6.0"
+docker compose -f docker-compose.pull.yml up -d
+```
+
+三个仓库均为公开镜像，无需 `docker login`；使用自有私有仓库时再登录。
 
 **方式 C：离线镜像包**
 
@@ -217,7 +225,7 @@ PDFMOSAIC_PASSWORD=你的口令
 | --- | --- | --- |
 | `PDFMOSAIC_PASSWORD` | 空 | Web 访问口令；为空则不启用登录。Compose 从宿主环境或 `web/.env` 读取并注入容器。 |
 | `PDFMOSAIC_PORT` | `8760` | 宿主机端口，Compose 自动映射到容器固定端口 8760。 |
-| `PDFMOSAIC_IMAGE` | `ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0` | 仅 `docker-compose.pull.yml` 使用；可改成 `crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0` 或离线镜像标签。 |
+| `PDFMOSAIC_IMAGE` | `ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0` | 仅 `docker-compose.pull.yml` 使用；可改成 `crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0`、`docker.io/mengmax99/pdf-mosaic-tool:1.6.0` 或离线镜像标签。 |
 | `PDFMOSAIC_PULL_POLICY` | `missing` | 离线环境设为 `never`，避免尝试联网拉取。 |
 | `PDFMOSAIC_BASE_IMAGE` | `python:3.13-slim` | 仅本地构建使用；可换国内同步地址。 |
 | `PIP_INDEX_URL` | `https://pypi.org/simple` | 仅本地构建使用；可换国内 PyPI 镜像。 |
@@ -321,6 +329,37 @@ services:
 ```
 
 默认镜像标签与当前版本一致。会话与上传文件只存在内存中，容器重启后需重新上传，6 小时无操作自动清理。 已在 Windows 11 + Docker Desktop 29.10.1（WSL2）实测构建与运行，容器以 uid 10001 的非 root 用户运行。
+
+#### 6. macOS 安装与运行
+
+macOS 目前没有独立的 `.app` / `.dmg` 桌面安装包；推荐用 Docker Desktop 运行 Web 版，镜像已包含 `linux/arm64`（Apple Silicon 原生）与 `linux/amd64`（Intel）。
+
+1. 从 <https://docs.docker.com/desktop/setup/install/mac-install/> 安装 Docker Desktop；Apple Silicon 选 Apple Silicon，Intel 选 Intel。
+2. 打开 Docker Desktop，等待 Engine running。
+3. 在终端启动容器：
+
+```bash
+docker run -d --name pdf-mosaic \
+  -p 8760:8760 \
+  -e PDFMOSAIC_PASSWORD='你的访问口令' \
+  --restart unless-stopped \
+  ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0
+```
+
+国内网络可换成 ACR 镜像：
+
+```bash
+docker run -d --name pdf-mosaic \
+  -p 8760:8760 \
+  -e PDFMOSAIC_PASSWORD='你的访问口令' \
+  --restart unless-stopped \
+  crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0
+```
+
+4. 浏览器打开 <http://localhost:8760>。改端口用 `-p 8761:8760`，口令通过 `-e PDFMOSAIC_PASSWORD=...` 设置。
+5. 也可以使用上面的 `docker compose -f docker-compose.pull.yml up -d`，macOS 与 Windows 命令相同。
+
+如果需要在 macOS 上运行原生桌面窗口，可以从源码执行 `python pdf_mosaic_tool.py`；桌面版目前只提供 Windows 便携包，macOS 源码运行未做官方打包与验证。
 
 ### 飞牛 fnOS
 

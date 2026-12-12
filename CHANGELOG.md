@@ -10,7 +10,8 @@
 - 主题切换按钮改为像素太阳/月亮图标，完整显示不再裁切；桌面版关闭 Windows ClearType 彩色边缘，浅色主题文字不再发绿；关于页三张赞助码放大到 200px，许可/技术信息改用正文色。
 - 修复启动后空白页提示文字被画在左上角的问题；Windows 便携版 exe 重新打包并排除未使用的科学计算库，体积约 75 MB。
 - Docker 新增直接拉取与离线镜像两种部署方式：提供 `docker-compose.pull.yml`、GHCR / 阿里云 ACR 发布脚本与 `dist/pdfmosaic-1.6.0-docker.tar.gz`（约 141 MB）；本地构建支持基础镜像与 PyPI 国内加速，宿主机端口可用 `PDFMOSAIC_PORT` 修改。
-- 正式发布容器镜像：`ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0` 与 `crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0`，含 `latest`，支持 linux/amd64 与 linux/arm64，公开可匿名拉取。
+- 正式发布容器镜像：`ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0` 与 `crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0`，含 `latest`，支持 linux/amd64 与 linux/arm64，公开可匿名拉取；新增 Docker Hub `docker.io/mengmax99/pdf-mosaic-tool:1.6.0` 与 `latest`，三个仓库同 digest。
+- README 新增 macOS Docker Desktop 安装与运行说明；维护者发布、ACR/Gitee/Docker Hub 凭据与同步流程移至 `docs/RELEASING.md`；移除 README 中的 GitHub 星标热图，避免在 Gitee 展示。
 - 同步发布 Gitee 仓库 `max-zzz99/yeyin-pdf` 与 Release `v1.6.0`（exe + fpk）；Docker 离线包超过 Gitee 100 MB 附件上限，保留在 GitHub 与 ACR。
 - Web、Docker 与飞牛 fnOS 安装包同步升级至 1.6.0，重新打包 `pdfmosaic.fpk`。
 

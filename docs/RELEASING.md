@@ -79,6 +79,8 @@ gh workflow run docker-publish.yml -R <owner>/yeyin-pdf `
 
 ### Docker Hub
 
+已发布：`docker.io/mengmax99/pdf-mosaic-tool`，与 GHCR/ACR 指向同一 digest，包含 `1.6.0` 与 `latest`。
+
 1. 在 Docker Hub 创建公开仓库 `pdf-mosaic-tool`。
 2. 创建 Access Token（Read & Write），保存到 GitHub Secret `DOCKERHUB_TOKEN`。
 3. 把 Docker Hub 用户名保存到 `DOCKERHUB_USERNAME`，注意是短用户名，不是邮箱、显示名或 token。

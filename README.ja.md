@@ -87,7 +87,7 @@ $env:PDFMOSAIC_PULL_POLICY="never"
 docker compose -f docker-compose.pull.yml up -d
 ```
 
-<http://localhost:8760> を開きます。`PDFMOSAIC_PORT` でホスト側ポートを変更でき、`PDFMOSAIC_PASSWORD` でログインパスワードを設定できます。中国本土では `crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0` またはオフラインパッケージを使用してください。どちらのレジストリも公開されており、linux/amd64 と linux/arm64 向けに `1.6.0` / `latest` を提供しています。
+<http://localhost:8760> を開きます。`PDFMOSAIC_PORT` でホスト側ポートを変更でき、`PDFMOSAIC_PASSWORD` でログインパスワードを設定できます。中国本土では `crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0` またはオフラインパッケージを使用してください。3 つのレジストリはいずれも公開されており、linux/amd64 と linux/arm64 向けに `1.6.0` / `latest` を提供しています：GHCR、Alibaba Cloud ACR、Docker Hub（`docker.io/mengmax99/pdf-mosaic-tool`）。macOS では Docker Desktop（Apple Silicon / Intel）をインストールし、同じコマンドを使用します。マルチアーキテクチャイメージが arm64 / amd64 を自動選択します。
 
 ### fnOS
 
