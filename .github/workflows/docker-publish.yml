@@ -100,6 +100,17 @@ jobs:
           fi
           echo "Docker Hub username length: ${#user}"
           echo "Docker Hub token length: ${#token}"
+          username_nonascii=$(printf '%s' "$user" | LC_ALL=C tr -d '\000-\177' | wc -c)
+          token_nonascii=$(printf '%s' "$token" | LC_ALL=C tr -d '\000-\177' | wc -c)
+          username_colons=$(printf '%s' "$user" | tr -cd ':' | wc -c)
+          token_colons=$(printf '%s' "$token" | tr -cd ':' | wc -c)
+          echo "Docker Hub username non-ASCII bytes: $username_nonascii"
+          echo "Docker Hub token non-ASCII bytes: $token_nonascii"
+          echo "Docker Hub username colon count: $username_colons"
+          echo "Docker Hub token colon count: $token_colons"
+          if [ "${#user}" -gt 30 ]; then
+            echo "::warning::Docker Hub username is longer than 30 characters; check that DOCKERHUB_USERNAME is your Docker ID, not an email or token."
+          fi
           case "$token" in
             dckr_pat_*) echo "Docker Hub token prefix: ok" ;;
             *) echo "::warning::Docker Hub token does not start with dckr_pat_; check that you saved an access token, not a password." ;;
