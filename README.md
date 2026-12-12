@@ -149,10 +149,10 @@ docker compose up -d --build
 
 **方式 B：直接拉取**
 
-国内推荐阿里云 ACR（需维护者已发布；把 `<你的命名空间>` 换成实际命名空间）：
+国内推荐阿里云 ACR（已发布到 `mengmax99` 命名空间）：
 
 ```powershell
-$env:PDFMOSAIC_IMAGE="registry.cn-hangzhou.aliyuncs.com/<你的命名空间>/pdf-mosaic-tool:1.6.0"
+$env:PDFMOSAIC_IMAGE="cri-5zk4clz4mp304mj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0"
 docker compose -f docker-compose.pull.yml up -d
 ```
 
@@ -207,7 +207,7 @@ PDFMOSAIC_PASSWORD=你的口令
 | --- | --- | --- |
 | `PDFMOSAIC_PASSWORD` | 空 | Web 访问口令；为空则不启用登录。Compose 从宿主环境或 `web/.env` 读取并注入容器。 |
 | `PDFMOSAIC_PORT` | `8760` | 宿主机端口，Compose 自动映射到容器固定端口 8760。 |
-| `PDFMOSAIC_IMAGE` | `ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0` | 仅 `docker-compose.pull.yml` 使用；可改成 ACR 地址或离线镜像标签。 |
+| `PDFMOSAIC_IMAGE` | `ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0` | 仅 `docker-compose.pull.yml` 使用；可改成 `cri-5zk4clz4mp304mj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0` 或离线镜像标签。 |
 | `PDFMOSAIC_PULL_POLICY` | `missing` | 离线环境设为 `never`，避免尝试联网拉取。 |
 | `PDFMOSAIC_BASE_IMAGE` | `python:3.13-slim` | 仅本地构建使用；可换国内同步地址。 |
 | `PIP_INDEX_URL` | `https://pypi.org/simple` | 仅本地构建使用；可换国内 PyPI 镜像。 |
@@ -397,8 +397,8 @@ powershell -ExecutionPolicy Bypass -File .\web\publish.ps1 `
 $env:REGISTRY_USER="<阿里云账号>"
 $env:REGISTRY_TOKEN="<容器镜像服务固定密码>"
 powershell -ExecutionPolicy Bypass -File .\web\publish.ps1 `
-  -Registry registry.cn-hangzhou.aliyuncs.com `
-  -Repository "<命名空间>/pdf-mosaic-tool"
+  -Registry cri-5zk4clz4mp304mj.cn-hangzhou.personal.cr.aliyuncs.com `
+  -Repository "mengmax99/pdf-mosaic-tool"
 ```
 
 发布后，用户即可用 `web/docker-compose.pull.yml` 从对应仓库拉取。令牌只通过 `docker login --password-stdin` 使用，不会落盘。
@@ -407,7 +407,7 @@ powershell -ExecutionPolicy Bypass -File .\web\publish.ps1 `
 
 要在同一次工作流中同时发布到阿里云 ACR，在仓库 **Settings → Secrets and variables → Actions** 添加：
 
-- Secret `ACR_REGISTRY`：例如 `registry.cn-hangzhou.aliyuncs.com`
+- Secret `ACR_REGISTRY`：例如 `cri-5zk4clz4mp304mj.cn-hangzhou.personal.cr.aliyuncs.com`
 - Secret `ACR_USERNAME`：阿里云账号
 - Secret `ACR_PASSWORD`：容器镜像服务固定密码
 - Variable `ACR_NAMESPACE`：容器镜像服务命名空间
@@ -417,10 +417,10 @@ powershell -ExecutionPolicy Bypass -File .\web\publish.ps1 `
 也可以在本机执行（`ACR_PASSWORD` 会提示输入，不回显）：
 
 ```powershell
-gh secret set ACR_REGISTRY -R mengmax99/yeyin-pdf --body "registry.cn-hangzhou.aliyuncs.com"
+gh secret set ACR_REGISTRY -R mengmax99/yeyin-pdf --body "cri-5zk4clz4mp304mj.cn-hangzhou.personal.cr.aliyuncs.com"
 gh secret set ACR_USERNAME -R mengmax99/yeyin-pdf --body "<阿里云账号>"
 gh secret set ACR_PASSWORD -R mengmax99/yeyin-pdf
-gh variable set ACR_NAMESPACE -R mengmax99/yeyin-pdf --body "<命名空间>"
+gh variable set ACR_NAMESPACE -R mengmax99/yeyin-pdf --body "mengmax99"
 ```
 
 先在阿里云容器镜像服务创建命名空间，并在「访问凭证」中设置固定密码。

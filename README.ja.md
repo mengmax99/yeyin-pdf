@@ -87,7 +87,7 @@ $env:PDFMOSAIC_PULL_POLICY="never"
 docker compose -f docker-compose.pull.yml up -d
 ```
 
-<http://localhost:8760> を開きます。`PDFMOSAIC_PORT` でホスト側ポートを変更でき、`PDFMOSAIC_PASSWORD` でログインパスワードを設定できます。中国本土では Aliyun ACR のアドレスまたはオフラインパッケージを使用してください。
+<http://localhost:8760> を開きます。`PDFMOSAIC_PORT` でホスト側ポートを変更でき、`PDFMOSAIC_PASSWORD` でログインパスワードを設定できます。中国本土では `cri-5zk4clz4mp304mj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0` またはオフラインパッケージを使用してください。
 
 ### fnOS
 
