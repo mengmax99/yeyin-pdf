@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag"
+        required: true
+        default: "v1.6.0"
 
 permissions:
   contents: read
@@ -13,6 +18,10 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      IMAGE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      ACR_REGISTRY: ${{ secrets.ACR_REGISTRY }}
+      ACR_NAMESPACE: ${{ vars.ACR_NAMESPACE }}
     steps:
       - uses: actions/checkout@v4
 
@@ -30,7 +39,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
-            type=ref,event=tag
+            type=raw,value=${{ env.IMAGE_TAG }}
             type=raw,value=latest
 
       - uses: docker/build-push-action@v6
@@ -43,9 +52,25 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Make the package public
+      - name: Make the GHCR package public
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh api --method PATCH "/user/packages/container/${GITHUB_REPOSITORY#*/}" -f visibility=public
+
+      - name: Log in to Aliyun ACR
+        if: env.ACR_REGISTRY != '' && env.ACR_NAMESPACE != ''
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.ACR_REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Mirror image to Aliyun ACR
+        if: env.ACR_REGISTRY != '' && env.ACR_NAMESPACE != ''
+        run: |
+          docker buildx imagetools create \
+            --tag "$ACR_REGISTRY/$ACR_NAMESPACE/yeyin-pdf:$IMAGE_TAG" \
+            --tag "$ACR_REGISTRY/$ACR_NAMESPACE/yeyin-pdf:latest" \
+            "ghcr.io/${GITHUB_REPOSITORY}:$IMAGE_TAG"

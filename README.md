@@ -405,6 +405,15 @@ powershell -ExecutionPolicy Bypass -File .\web\publish.ps1 `
 
 推送 `v*` 标签或手动运行 `Publish Docker image` 工作流时，GitHub Actions 会自动构建 `linux/amd64` 与 `linux/arm64` 镜像并推送到 `ghcr.io/mengmax99/yeyin-pdf`。
 
+要在同一次工作流中同时发布到阿里云 ACR，在仓库 **Settings → Secrets and variables → Actions** 添加：
+
+- Secret `ACR_REGISTRY`：例如 `registry.cn-hangzhou.aliyuncs.com`
+- Secret `ACR_USERNAME`：阿里云账号
+- Secret `ACR_PASSWORD`：容器镜像服务固定密码
+- Variable `ACR_NAMESPACE`：容器镜像服务命名空间
+
+未配置这些值时，工作流只发布 GHCR，不会报错。
+
 ### 同步 GitHub / Gitee
 
 两个远程仓库使用同一提交历史，分支均为 `main`。首次发布时：
