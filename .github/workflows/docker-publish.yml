@@ -9,7 +9,7 @@ on:
       tag:
         description: "Image tag"
         required: true
-        default: "v1.6.0"
+        default: "1.6.0"
 
 permissions:
   contents: read
@@ -25,6 +25,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Compute image tag
+        id: tag
+        run: echo "tag=${IMAGE_TAG#v}" >> "$GITHUB_OUTPUT"
+
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
 
@@ -37,9 +41,9 @@ jobs:
       - uses: docker/metadata-action@v5
         id: meta
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ghcr.io/${{ github.repository_owner }}/pdf-mosaic-tool
           tags: |
-            type=raw,value=${{ env.IMAGE_TAG }}
+            type=raw,value=${{ steps.tag.outputs.tag }}
             type=raw,value=latest
 
       - uses: docker/build-push-action@v6
@@ -57,7 +61,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh api --method PATCH "/user/packages/container/${GITHUB_REPOSITORY#*/}" -f visibility=public
+          gh api --method PATCH "/user/packages/container/pdf-mosaic-tool" -f visibility=public
 
       - name: Log in to Aliyun ACR
         if: env.ACR_REGISTRY != '' && env.ACR_NAMESPACE != ''
@@ -71,6 +75,6 @@ jobs:
         if: env.ACR_REGISTRY != '' && env.ACR_NAMESPACE != ''
         run: |
           docker buildx imagetools create \
-            --tag "$ACR_REGISTRY/$ACR_NAMESPACE/yeyin-pdf:$IMAGE_TAG" \
-            --tag "$ACR_REGISTRY/$ACR_NAMESPACE/yeyin-pdf:latest" \
-            "ghcr.io/${GITHUB_REPOSITORY}:$IMAGE_TAG"
+            --tag "$ACR_REGISTRY/$ACR_NAMESPACE/pdf-mosaic-tool:${{ steps.tag.outputs.tag }}" \
+            --tag "$ACR_REGISTRY/$ACR_NAMESPACE/pdf-mosaic-tool:latest" \
+            "ghcr.io/${GITHUB_REPOSITORY_OWNER}/pdf-mosaic-tool:${{ steps.tag.outputs.tag }}"

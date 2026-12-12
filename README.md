@@ -149,16 +149,16 @@ docker compose up -d --build
 
 **方式 B：直接拉取**
 
-默认从 GHCR 拉取（需维护者已发布）：
+国内推荐阿里云 ACR（需维护者已发布；把 `<你的命名空间>` 换成实际命名空间）：
 
 ```powershell
+$env:PDFMOSAIC_IMAGE="registry.cn-hangzhou.aliyuncs.com/<你的命名空间>/pdf-mosaic-tool:1.6.0"
 docker compose -f docker-compose.pull.yml up -d
 ```
 
-国内建议改用阿里云 ACR（需维护者已发布；把 `<你的命名空间>` 换成实际命名空间）：
+国际网络可直接从 GHCR 拉取：
 
 ```powershell
-$env:PDFMOSAIC_IMAGE="registry.cn-hangzhou.aliyuncs.com/<你的命名空间>/yeyin-pdf:v1.6.0"
 docker compose -f docker-compose.pull.yml up -d
 ```
 
@@ -207,7 +207,7 @@ PDFMOSAIC_PASSWORD=你的口令
 | --- | --- | --- |
 | `PDFMOSAIC_PASSWORD` | 空 | Web 访问口令；为空则不启用登录。Compose 从宿主环境或 `web/.env` 读取并注入容器。 |
 | `PDFMOSAIC_PORT` | `8760` | 宿主机端口，Compose 自动映射到容器固定端口 8760。 |
-| `PDFMOSAIC_IMAGE` | `ghcr.io/mengmax99/yeyin-pdf:v1.6.0` | 仅 `docker-compose.pull.yml` 使用；可改成 ACR 地址或离线镜像标签。 |
+| `PDFMOSAIC_IMAGE` | `ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0` | 仅 `docker-compose.pull.yml` 使用；可改成 ACR 地址或离线镜像标签。 |
 | `PDFMOSAIC_PULL_POLICY` | `missing` | 离线环境设为 `never`，避免尝试联网拉取。 |
 | `PDFMOSAIC_BASE_IMAGE` | `python:3.13-slim` | 仅本地构建使用；可换国内同步地址。 |
 | `PIP_INDEX_URL` | `https://pypi.org/simple` | 仅本地构建使用；可换国内 PyPI 镜像。 |
@@ -296,7 +296,7 @@ services:
 ```yaml
 services:
   pdf-mosaic:
-    image: ${PDFMOSAIC_IMAGE:-ghcr.io/mengmax99/yeyin-pdf:v1.6.0}
+    image: ${PDFMOSAIC_IMAGE:-ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0}
     container_name: ${PDFMOSAIC_CONTAINER:-pdf-mosaic}
     pull_policy: ${PDFMOSAIC_PULL_POLICY:-missing}
     ports:
@@ -389,7 +389,7 @@ copy pdfmosaic.fpk ..\..\pdfmosaic.fpk
 $env:REGISTRY_USER="mengmax99"
 $env:REGISTRY_TOKEN="<GitHub PAT>"
 powershell -ExecutionPolicy Bypass -File .\web\publish.ps1 `
-  -Registry ghcr.io -Repository mengmax99/yeyin-pdf
+  -Registry ghcr.io -Repository mengmax99/pdf-mosaic-tool
 ```
 
 ```powershell
@@ -398,12 +398,12 @@ $env:REGISTRY_USER="<阿里云账号>"
 $env:REGISTRY_TOKEN="<容器镜像服务固定密码>"
 powershell -ExecutionPolicy Bypass -File .\web\publish.ps1 `
   -Registry registry.cn-hangzhou.aliyuncs.com `
-  -Repository "<命名空间>/yeyin-pdf"
+  -Repository "<命名空间>/pdf-mosaic-tool"
 ```
 
 发布后，用户即可用 `web/docker-compose.pull.yml` 从对应仓库拉取。令牌只通过 `docker login --password-stdin` 使用，不会落盘。
 
-推送 `v*` 标签或手动运行 `Publish Docker image` 工作流时，GitHub Actions 会自动构建 `linux/amd64` 与 `linux/arm64` 镜像并推送到 `ghcr.io/mengmax99/yeyin-pdf`。
+推送 `v*` 标签或手动运行 `Publish Docker image` 工作流时，GitHub Actions 会自动构建 `linux/amd64` 与 `linux/arm64` 镜像并推送到 `ghcr.io/mengmax99/pdf-mosaic-tool`。
 
 要在同一次工作流中同时发布到阿里云 ACR，在仓库 **Settings → Secrets and variables → Actions** 添加：
 

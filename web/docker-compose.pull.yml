@@ -1,6 +1,6 @@
 services:
   pdf-mosaic:
-    image: ${PDFMOSAIC_IMAGE:-ghcr.io/mengmax99/yeyin-pdf:v1.6.0}
+    image: ${PDFMOSAIC_IMAGE:-ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0}
     container_name: ${PDFMOSAIC_CONTAINER:-pdf-mosaic}
     pull_policy: ${PDFMOSAIC_PULL_POLICY:-missing}
     ports:
