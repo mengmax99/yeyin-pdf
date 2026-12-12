@@ -29,7 +29,7 @@ jobs:
           fi
           curl -sS -X POST "https://gitee.com/api/v5/user/repos?access_token=$GITEE_TOKEN" \
             -H "Content-Type: application/json" \
-            -d '{"name":"Yeyin PDF | 页隐 PDF","path":"yeyin-pdf","description":"Yeyin PDF | local-first PDF mosaic, redaction and watermark tool","private":false,"auto_init":false}' \
+            -d '{"name":"Yeyin PDF 页隐 PDF","path":"yeyin-pdf","description":"Yeyin PDF 页隐 PDF - local-first PDF mosaic, redaction and watermark tool","private":false,"auto_init":false}' \
             > /dev/null || true
 
       - name: Push branches and tags to Gitee
