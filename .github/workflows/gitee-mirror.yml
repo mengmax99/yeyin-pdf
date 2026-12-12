@@ -100,7 +100,11 @@ jobs:
             echo "No GitHub release for $tag; skipping."
             exit 0
           fi
-          payload=$(printf '%s\n\n---\n\nGitee 镜像：https://gitee.com/%s/yeyin-pdf\n' "$body" "$GITEE_USER" | jq -Rs '{body: .}')
+          name=$(printf '%s' "$release" | jq -r '.name // empty')
+          if [ -z "$name" ]; then
+            name="Yeyin PDF $tag"
+          fi
+          payload=$(printf '%s\n\n---\n\nGitee 镜像：https://gitee.com/%s/yeyin-pdf\n' "$body" "$GITEE_USER" | jq -Rs --arg tag "$tag" --arg name "$name" '{tag_name:$tag, name:$name, body:.}')
           status=$(curl -sS -o /tmp/gitee-release.json -w '%{http_code}' \
             -X PATCH "https://gitee.com/api/v5/repos/$GITEE_USER/yeyin-pdf/releases/$id?access_token=$GITEE_TOKEN" \
             -H "Content-Type: application/json" \
