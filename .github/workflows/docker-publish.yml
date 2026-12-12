@@ -108,6 +108,15 @@ jobs:
           echo "Docker Hub token non-ASCII bytes: $token_nonascii"
           echo "Docker Hub username colon count: $username_colons"
           echo "Docker Hub token colon count: $token_colons"
+          case "$user" in
+            *@*) echo "Docker Hub username contains @: yes" ;;
+            *) echo "Docker Hub username contains @: no" ;;
+          esac
+          if [ "$user" = "$token" ]; then
+            echo "Docker Hub username equals token: yes"
+          else
+            echo "Docker Hub username equals token: no"
+          fi
           if [ "${#user}" -gt 30 ]; then
             echo "::warning::Docker Hub username is longer than 30 characters; check that DOCKERHUB_USERNAME is your Docker ID, not an email or token."
           fi
