@@ -87,7 +87,7 @@ $env:PDFMOSAIC_PULL_POLICY="never"
 docker compose -f docker-compose.pull.yml up -d
 ```
 
-Open <http://localhost:8760>. Set `PDFMOSAIC_PORT` to change the host port, and `PDFMOSAIC_PASSWORD` to require a login. In mainland China, use `crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0` or the offline package.
+Open <http://localhost:8760>. Set `PDFMOSAIC_PORT` to change the host port, and `PDFMOSAIC_PASSWORD` to require a login. In mainland China, use `crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0` or the offline package. Both registries are public and provide `1.6.0` / `latest` for linux/amd64 and linux/arm64.
 
 ### fnOS
 

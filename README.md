@@ -118,6 +118,15 @@ docker --version
 docker compose version
 ```
 
+#### 已发布镜像
+
+| 仓库 | 镜像地址 | 标签 | 架构 | 可见性 |
+| --- | --- | --- | --- | --- |
+| GitHub Container Registry | `ghcr.io/mengmax99/pdf-mosaic-tool` | `1.6.0`、`latest` | linux/amd64、linux/arm64 | 公开 |
+| 阿里云 ACR（杭州） | `crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool` | `1.6.0`、`latest` | linux/amd64、linux/arm64 | 公开 |
+
+`latest` 与 `1.6.0` 指向同一镜像 digest，两个仓库内容一致；均可匿名拉取，无需 `docker login`。
+
 #### 1. 启动服务
 
 按网络环境选择一种方式：
@@ -150,20 +159,20 @@ docker compose up -d --build
 
 **方式 B：直接拉取**
 
-国内推荐阿里云 ACR（已发布到 `mengmax99` 命名空间）：
+国内推荐阿里云 ACR（公开，已发布 `1.6.0` 与 `latest`）：
 
 ```powershell
 $env:PDFMOSAIC_IMAGE="crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0"
 docker compose -f docker-compose.pull.yml up -d
 ```
 
-国际网络可直接从 GHCR 拉取：
+国际网络可直接从 GHCR 拉取（公开，`1.6.0` / `latest`）：
 
 ```powershell
 docker compose -f docker-compose.pull.yml up -d
 ```
 
-私有仓库需先执行 `docker login`。
+两个仓库均为公开镜像，无需 `docker login`；使用自有私有仓库时再登录。
 
 **方式 C：离线镜像包**
 
@@ -404,7 +413,7 @@ powershell -ExecutionPolicy Bypass -File .\web\publish.ps1 `
 
 发布后，用户即可用 `web/docker-compose.pull.yml` 从对应仓库拉取。令牌只通过 `docker login --password-stdin` 使用，不会落盘。
 
-推送 `v*` 标签或手动运行 `Publish Docker image` 工作流时，GitHub Actions 会自动构建 `linux/amd64` 与 `linux/arm64` 镜像并推送到 `ghcr.io/mengmax99/pdf-mosaic-tool`。
+推送 `v*` 标签或手动运行 `Publish Docker image` 工作流时，GitHub Actions 会自动构建 `linux/amd64` 与 `linux/arm64` 镜像，推送到 `ghcr.io/mengmax99/pdf-mosaic-tool`，并在配置 ACR 凭据后镜像到阿里云 ACR。为保证 ACR 个人版兼容，构建关闭了 provenance/SBOM 证明清单。
 
 要在同一次工作流中同时发布到阿里云 ACR，在仓库 **Settings → Secrets and variables → Actions** 添加：
 

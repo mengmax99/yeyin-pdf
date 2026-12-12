@@ -41,11 +41,21 @@ jobs:
           status=$(curl -sS -o /dev/null -w '%{http_code}' \
             "https://gitee.com/api/v5/repos/$GITEE_USER/yeyin-pdf?access_token=$GITEE_TOKEN")
           if [ "$status" = "200" ]; then
-            echo "Repository already exists."
+            patch=$(jq -nc '{name:"yeyin-pdf",private:false}')
+            patch_status=$(curl -sS -o /tmp/gitee-patch.json -w '%{http_code}' \
+              -X PATCH "https://gitee.com/api/v5/repos/$GITEE_USER/yeyin-pdf?access_token=$GITEE_TOKEN" \
+              -H "Content-Type: application/json" \
+              -d "$patch")
+            if [ "$patch_status" != "200" ]; then
+              echo "::error::Gitee repository visibility update failed (HTTP $patch_status)."
+              cat /tmp/gitee-patch.json
+              exit 1
+            fi
+            echo "Repository already exists; ensured public."
             exit 0
           fi
           body=$(jq -nc \
-            --arg name "Yeyin PDF 页隐 PDF" \
+            --arg name "yeyin-pdf" \
             --arg desc "Yeyin PDF 页隐 PDF - local-first PDF mosaic, redaction and watermark tool" \
             '{name:$name,path:"yeyin-pdf",description:$desc,private:false,auto_init:false}')
           status=$(curl -sS -o /tmp/gitee-create.json -w '%{http_code}' \
