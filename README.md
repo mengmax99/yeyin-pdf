@@ -77,7 +77,8 @@
 **Gitee Releases（国内镜像）**
 
 - 发布页：<https://gitee.com/max-zzz99/yeyin-pdf/releases>
-- 与 GitHub 同步提供上述三个文件，国内下载更快
+- 提供 `YeyinPDF-v1.6.0.exe` 与 `pdfmosaic.fpk`，国内下载更快
+- `pdfmosaic-1.6.0-docker.tar.gz` 超过 Gitee 100 MB 附件上限，请从 GitHub Releases 下载
 - 代码、发布说明与 GitHub 保持同步
 
 ### Windows 便携版（推荐，免安装）

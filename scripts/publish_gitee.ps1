@@ -23,7 +23,7 @@ try {
 } catch {
     $cnName = "$([char]0x9875)$([char]0x9690) PDF"
     $body = @{
-        name = "Yeyin PDF $cnName"
+        name = $RepoPath
         path = $RepoPath
         description = "Yeyin PDF $cnName - local-first PDF mosaic, redaction and watermark tool"
         private = $false
@@ -35,7 +35,7 @@ try {
 
 if ($repo.private) {
     try {
-        $patch = @{ name = $repo.name; private = $false } | ConvertTo-Json -Compress
+        $patch = @{ name = $RepoPath; private = $false } | ConvertTo-Json -Compress
         Invoke-RestMethod -Method Patch -Uri "$repoApi`?access_token=$token" -Body ([Text.Encoding]::UTF8.GetBytes($patch)) -ContentType "application/json; charset=utf-8" | Out-Null
         Write-Host "Repository is now public."
     } catch {

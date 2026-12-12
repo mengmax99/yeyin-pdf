@@ -52,11 +52,11 @@ Yeyin PDF は、PDF を共有する前に機密情報を除去するためのロ
 **Gitee Releases（中国ミラー）**
 <https://gitee.com/max-zzz99/yeyin-pdf/releases>
 
-どちらのページでも同じファイルを提供しています：
+Gitee では Windows 版と fnOS パッケージを提供します。Docker オフラインイメージは Gitee の添付ファイル上限 100 MB を超えるため、GitHub Releases からのみダウンロードできます。
 
 - `YeyinPDF-v1.6.0.exe` — Windows ポータブル版。ダブルクリックで起動。
-- `pdfmosaic-1.6.0-docker.tar.gz` — オフライン Docker イメージ。
 - `pdfmosaic.fpk` — fnOS パッケージ。
+- `pdfmosaic-1.6.0-docker.tar.gz` — GitHub Releases のみ。
 
 ## クイックスタート
 

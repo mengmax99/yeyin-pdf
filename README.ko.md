@@ -52,11 +52,11 @@ Yeyin PDF는 PDF를 공유하기 전에 민감한 정보를 제거하는 로컬 
 **Gitee Releases(중국 미러)**
 <https://gitee.com/max-zzz99/yeyin-pdf/releases>
 
-두 페이지에서 동일한 파일을 제공합니다:
+Gitee에서는 Windows 빌드와 fnOS 패키지를 제공합니다. Docker 오프라인 이미지는 Gitee 첨부 파일 한도 100 MB를 초과하므로 GitHub Releases에서만 내려받을 수 있습니다.
 
 - `YeyinPDF-v1.6.0.exe` — Windows 포터블, 더블클릭으로 실행.
-- `pdfmosaic-1.6.0-docker.tar.gz` — 오프라인 Docker 이미지.
 - `pdfmosaic.fpk` — fnOS 패키지.
+- `pdfmosaic-1.6.0-docker.tar.gz` — GitHub Releases 전용.
 
 ## 빠른 시작
 

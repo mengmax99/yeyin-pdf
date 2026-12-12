@@ -52,11 +52,11 @@ Voir le [README chinois](README.md#界面预览) pour les captures du bureau et 
 **Gitee Releases (miroir pour la Chine)**
 <https://gitee.com/max-zzz99/yeyin-pdf/releases>
 
-Les deux pages proposent les mêmes fichiers :
+Gitee propose la version Windows et le paquet fnOS ; l'image Docker hors ligne dépasse la limite de 100 Mo des pièces jointes Gitee et reste disponible uniquement sur GitHub Releases.
 
 - `YeyinPDF-v1.6.0.exe` — version portable Windows, double-clic pour lancer.
-- `pdfmosaic-1.6.0-docker.tar.gz` — image Docker hors ligne complète.
 - `pdfmosaic.fpk` — paquet fnOS.
+- `pdfmosaic-1.6.0-docker.tar.gz` — GitHub Releases uniquement.
 
 ## Démarrage rapide
 
