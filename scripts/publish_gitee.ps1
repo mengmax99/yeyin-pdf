@@ -34,9 +34,13 @@ try {
 }
 
 if ($repo.private) {
-    $patch = @{ name = $repo.name; private = $false } | ConvertTo-Json -Compress
-    Invoke-RestMethod -Method Patch -Uri "$repoApi`?access_token=$token" -Body ([Text.Encoding]::UTF8.GetBytes($patch)) -ContentType "application/json; charset=utf-8" | Out-Null
-    Write-Host "Repository is now public."
+    try {
+        $patch = @{ name = $repo.name; private = $false } | ConvertTo-Json -Compress
+        Invoke-RestMethod -Method Patch -Uri "$repoApi`?access_token=$token" -Body ([Text.Encoding]::UTF8.GetBytes($patch)) -ContentType "application/json; charset=utf-8" | Out-Null
+        Write-Host "Repository is now public."
+    } catch {
+        Write-Host "Visibility update failed: $($_.Exception.Message)"
+    }
 }
 
 $remotes = @(git remote)
