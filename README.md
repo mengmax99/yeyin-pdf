@@ -461,6 +461,13 @@ copy pdfmosaic.fpk ..\..\pdfmosaic.fpk
 
 请只使用本仓库中展示的收款码；付款前核对仓库地址和作者。Fork 或转载页面可能替换二维码，请注意分辨。
 
+## 项目成长
+
+[![Star History Chart](https://api.star-history.com/svg?repos=mengmax99/yeyin-pdf&type=Date)](https://star-history.com/#mengmax99/yeyin-pdf&Date)
+
+![GitHub stars](https://img.shields.io/github/stars/mengmax99/yeyin-pdf)
+![GitHub forks](https://img.shields.io/github/forks/mengmax99/yeyin-pdf)
+
 ## 许可证与第三方组件
 
 本项目以 **GNU AGPL-3.0** 发布，详见 [LICENSE](LICENSE)。选择 AGPL 是因为核心 PDF 引擎 **PyMuPDF** 采用 AGPL-3.0；如果你需要在闭源商业产品中使用，请自行向 Artifex 获取 PyMuPDF 商业许可。

@@ -126,7 +126,19 @@ GitHub Actions 也可以自动镜像：在仓库 Secrets 添加 `GITEE_TOKEN`，
 
 `fnpack` 官方文档：<https://developer.fnnas.com/docs/cli/fnpack/>
 
-## 5. 凭据安全
+## 5. README 与 Gitee 显示
+
+- GitHub 显示 `README.md`，其中包含「项目成长」的 Star History 热图。
+- Gitee 优先显示 `README.osc.md`，该文件由 `README.md` 生成并移除热图。
+- 修改 `README.md` 后运行：
+
+```bash
+python scripts/sync_gitee_readme.py
+```
+
+然后提交 `README.osc.md`。`gitee-mirror` 工作流会运行 `--check`，不一致时会失败。
+
+## 6. 凭据安全
 
 - 真实凭据只放在 GitHub Secrets、本地环境变量或密码管理器中。
 - 不要在 README、Issue、PR、聊天记录或提交历史中粘贴 token。
