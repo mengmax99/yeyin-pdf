@@ -49,7 +49,7 @@ Web / fnOS 版：
 
 ### Windows 便携版（推荐，免安装）
 
-1. 下载发布页或 `dist/` 目录中的 `页隐PDF-v1.6.0.exe`（单文件，约 75 MB）。
+1. 下载发布页或 `dist/` 目录中的 `YeyinPDF-v1.6.0.exe`（单文件，约 75 MB）。
 2. 双击运行。程序已内置 Python、PDF 引擎、中文字体与图标，**不需要安装 Python**，也不会写入注册表或开始菜单。
 3. 首次启动会先解压到临时目录，等待几秒即可；之后再启动会更快。
 4. 主题与语言选择保存在 `%APPDATA%\YeYinPDF\`，删除该目录即可恢复默认设置。
@@ -332,7 +332,7 @@ pip install -r requirements.txt
 # 打包 Windows 便携版（单文件 exe）
 pip install pyinstaller
 python -m PyInstaller --noconfirm --clean --onefile --windowed `
-  --name "页隐PDF-v1.6.0" --icon icon.ico `
+  --name "YeyinPDF-v1.6.0" --icon icon.ico `
   --add-data "assets;assets" --add-data "icon.ico;." `
   --collect-all tkinterdnd2 `
   --exclude-module numpy --exclude-module pandas --exclude-module scipy `
@@ -345,7 +345,7 @@ cd fnos/pdfmosaic
 copy pdfmosaic.fpk ..\..\pdfmosaic.fpk
 ```
 
-便携版输出为 `dist\页隐PDF-v1.6.0.exe`。上面的 `--exclude-module` 排除了未使用的科学计算库，可把体积从约 176 MB 降到约 75 MB。
+便携版输出为 `dist\YeyinPDF-v1.6.0.exe`。上面的 `--exclude-module` 排除了未使用的科学计算库，可把体积从约 176 MB 降到约 75 MB。
 
 ### 发布 Docker 镜像
 
@@ -391,7 +391,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\publish_gitee.ps1
 
 按提示输入 Gitee 私人令牌（个人设置 → 私人令牌，勾选 `projects` 权限）。令牌只在内存中使用，推送阶段按 Git 提示登录 Gitee。
 
-两边的 Release 上传同一组产物：`页隐PDF-v1.6.0.exe`、`pdfmosaic-1.6.0-docker.tar.gz`、`pdfmosaic.fpk`。
+两边的 Release 上传同一组产物：`YeyinPDF-v1.6.0.exe`、`pdfmosaic-1.6.0-docker.tar.gz`、`pdfmosaic.fpk`。
 
 `fnpack` 官方文档：<https://developer.fnnas.com/docs/cli/fnpack/>
 
