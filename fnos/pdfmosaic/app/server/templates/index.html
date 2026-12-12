@@ -1,0 +1,2472 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>页隐 PDF · BY Max-Zzz</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox%3D'0 0 32 32'%3E%3Crect width%3D'32' height%3D'32' fill%3D'%231a1c2c'%2F%3E%3Crect x%3D'9' y%3D'2' width%3D'18' height%3D'24' fill%3D'%23f4f4f4'%2F%3E%3Crect x%3D'13' y%3D'3' width%3D'12' height%3D'3' fill%3D'%23ef7d57'%2F%3E%3Crect x%3D'4' y%3D'5' width%3D'20' height%3D'25' fill%3D'%230b0c16'%2F%3E%3Cpath d%3D'M5 6H18V7H19V8H20V9H21V10H22V11H23V30H5Z' fill%3D'%23ef7d57'%2F%3E%3Cpath d%3D'M18 6H23V11L22 10L21 9L20 8L19 7Z' fill%3D'%23ffcd75'%2F%3E%3Cg fill%3D'%230b0c16'%3E%3Crect x%3D'9' y%3D'11' width%3D'12' height%3D'3'%2F%3E%3Crect x%3D'18' y%3D'14' width%3D'3' height%3D'3'%2F%3E%3Crect x%3D'15' y%3D'17' width%3D'3' height%3D'3'%2F%3E%3Crect x%3D'12' y%3D'20' width%3D'3' height%3D'3'%2F%3E%3Crect x%3D'9' y%3D'23' width%3D'3' height%3D'3'%2F%3E%3Crect x%3D'8' y%3D'23' width%3D'12' height%3D'3'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<script>
+try {
+  var savedTheme = localStorage.getItem("yeyin_theme");
+  if (savedTheme === "light" || savedTheme === "dark") {
+    document.documentElement.dataset.theme = savedTheme;
+  }
+} catch (e) {}
+</script>
+<style>
+@font-face{
+  font-family:"Fusion Pixel";
+  src:url("/assets/fonts/FusionPixel12.ttf") format("truetype");
+  font-display:swap;
+}
+:root{
+  --bg:#1a1c2c; --stage:#141625; --panel:#24283b; --panel-2:#2f3450;
+  --input:#0f1020; --line:#566c86; --line-light:#94b0c2; --line-dark:#0b0c16;
+  --text:#f4f4f4; --muted:#94b0c2; --accent:#ef7d57; --accent-dark:#b13e53;
+  --accent-light:#ffcd75; --cyan:#73eff7; --green:#a7f070; --red:#ff5d73;
+  --shadow:5px 5px 0 var(--line-dark);
+  --grid:rgba(148,176,194,.055); --hover:#566c86;
+  --drop-bg:rgba(26,28,44,.9); --drop-text:#ffcd75;
+  --overlay:rgba(11,12,22,.78);
+  --logo-paper:#f4f4f4; --logo-page:#ef7d57; --logo-fold:#ffcd75;
+  --logo-z:#0b0c16; --logo-line:#f4f4f4;
+}
+:root[data-theme="light"]{
+  --bg:#f4efe4; --stage:#e8e0d0; --panel:#fffaf1; --panel-2:#e7dcc7;
+  --input:#fffdf8; --line:#9a8d76; --line-light:#6e6250; --line-dark:#3b3328;
+  --text:#241f17; --muted:#6b6660; --accent:#d45d35; --accent-dark:#a63f1f;
+  --accent-light:#8a3b18; --cyan:#1a7f8c; --green:#3f7a2a; --red:#b3263c;
+  --grid:rgba(59,51,40,.09); --hover:#d9cdb8;
+  --drop-bg:rgba(244,239,228,.95); --drop-text:#a63f1f;
+  --overlay:rgba(59,51,40,.55);
+  --logo-paper:#fffdf8; --logo-page:#d45d35; --logo-fold:#ffcd75;
+  --logo-z:#0b0c16; --logo-line:#3b3328;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Fusion Pixel","Microsoft YaHei UI","Segoe UI",monospace;
+  font-size:13px;line-height:1.5;background:var(--bg);color:var(--text);
+  display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:8px;padding:9px 14px;
+  background:var(--panel);border-bottom:2px solid var(--line-dark);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:6px;white-space:nowrap}
+.brand-mark{width:34px;height:34px;flex:none;display:block;color:var(--text)}
+.brand-text{display:flex;flex-direction:column;line-height:1.12}
+.brand-title{font-size:19px;letter-spacing:1px;color:var(--accent-light);font-weight:400}
+.brand-title b{color:var(--accent);font-weight:400}
+.brand small{font-size:10px;color:var(--muted);letter-spacing:.6px;margin-top:2px}
+.author{display:flex;align-items:center;gap:8px;margin-left:10px;white-space:nowrap;
+  font-size:10px;color:var(--muted);letter-spacing:.6px}
+.author b{color:var(--accent-light);font-weight:400}
+button{font:inherit;color:var(--text);background:var(--panel-2);
+  border:2px solid var(--line);border-radius:0;padding:6px 13px;
+  cursor:pointer;box-shadow:3px 3px 0 var(--line-dark);line-height:1.2}
+button:hover{background:var(--hover);border-color:var(--line-light)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line-dark)}
+button.accent{background:var(--accent);border-color:var(--accent-light);
+  color:var(--line-dark);box-shadow:3px 3px 0 var(--line-dark)}
+button.accent:hover{background:var(--accent-light);border-color:var(--accent-light)}
+button:disabled{background:var(--panel);color:var(--muted);border-color:var(--line);
+  box-shadow:none;transform:none;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{
+  outline:2px solid var(--accent-light);outline-offset:1px}
+.nav{display:flex;align-items:center;gap:4px;margin-left:2px}
+.nav button{width:32px;padding:6px 0;text-align:center}
+#pageLabel{min-width:108px;text-align:center;color:var(--muted);font-size:11px}
+.spacer{flex:1}
+select{font:inherit;color:var(--text);background:var(--input);
+  border:2px solid var(--line);border-radius:0;padding:4px 7px;min-height:30px}
+select:hover{border-color:var(--line-light)}
+.muted{color:var(--muted);font-size:11px}
+main{flex:1;display:flex;min-height:0}
+#stageWrap{position:relative;flex:1;min-width:0;display:flex}
+#stage{flex:1;overflow:auto;display:flex;
+  background-color:var(--stage);
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:16px 16px;padding:24px 24px 64px}
+#zoomBar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:4px;padding:4px 6px;z-index:6;
+  background:var(--panel);border:2px solid var(--line);
+  box-shadow:3px 3px 0 var(--line-dark)}
+.zoom-btn{min-width:28px;padding:3px 7px;font-size:12px;line-height:1.1;
+  color:var(--text);background:var(--panel-2);border:2px solid var(--line);
+  box-shadow:none;cursor:pointer}
+.zoom-btn:hover{background:var(--hover);border-color:var(--line-light)}
+.zoom-btn:active{transform:none;box-shadow:none}
+.zoom-btn.is-active{background:var(--accent);border-color:var(--accent-light);
+  color:var(--line-dark)}
+#zoomLabel{min-width:50px;text-align:center;font-size:11px;color:var(--text);
+  background:var(--input);border:2px solid var(--line);padding:3px 5px}
+.zoom-sep{width:2px;height:20px;background:var(--line);margin:0 2px}
+#placeholder{color:var(--muted);font-size:13px;display:flex;flex-direction:column;
+  align-items:center;gap:10px;padding:30px 42px;border:2px dashed var(--line);
+  background:var(--panel);box-shadow:var(--shadow);cursor:pointer}
+#placeholder::before{content:"PDF";font-size:30px;letter-spacing:4px;
+  color:var(--accent);opacity:.9}
+#pageWrap{position:relative;display:none;margin:auto;border:2px solid var(--line-dark);
+  box-shadow:8px 8px 0 var(--line-dark)}
+#pageWrap.visible{display:block}
+#pageImg{display:block;max-width:100%;width:auto;height:auto;
+  user-select:none;-webkit-user-drag:none}
+#overlay{position:absolute;inset:0;cursor:crosshair;touch-action:none}
+#rubber{position:absolute;border:2px dashed var(--accent-light);
+  background:rgba(239,125,87,.14);pointer-events:none;display:none}
+#rubber.on{display:block}
+.rect-outline{position:absolute;border:2px dashed var(--accent-light);
+  pointer-events:none}
+.rect-outline.sel{border-style:solid;border-width:3px;border-color:var(--accent);
+  box-shadow:0 0 0 2px rgba(239,125,87,.22)}
+aside{width:336px;flex:none;border-left:2px solid var(--line-dark);overflow-y:auto;
+  padding:12px 12px 24px;background:var(--bg)}
+aside::-webkit-scrollbar{width:10px}
+aside::-webkit-scrollbar-thumb{background:var(--panel-2);border:2px solid var(--line-dark)}
+aside::-webkit-scrollbar-track{background:var(--input)}
+section{background:var(--panel);border:2px solid var(--line);border-radius:0;
+  padding:10px 11px;margin-bottom:12px;box-shadow:4px 4px 0 var(--line-dark)}
+section h3{display:flex;align-items:center;gap:8px;margin:0 0 9px;
+  font-size:11px;font-weight:400;letter-spacing:1.5px;color:var(--accent-light)}
+section h3::before{content:"";width:8px;height:8px;background:var(--accent);
+  box-shadow:2px 2px 0 var(--line-dark);flex:none}
+.row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px}
+.row>span:first-child{width:62px;flex:none;color:var(--muted);font-size:11px}
+.row input[type=range]{flex:1;min-width:0;height:10px;background:var(--input);
+  border:2px solid var(--line);-webkit-appearance:none;appearance:none;outline:none}
+.row input[type=range]::-webkit-slider-runnable-track{height:4px;background:transparent}
+.row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;
+  height:16px;border-radius:0;background:var(--accent);border:2px solid var(--line-dark);
+  cursor:pointer;margin-top:-6px}
+.row input[type=range]::-moz-range-track{height:4px;background:var(--input)}
+.row input[type=range]::-moz-range-thumb{width:12px;height:16px;border-radius:0;
+  background:var(--accent);border:2px solid var(--line-dark);cursor:pointer}
+.row input[type=text],.row input[type=password],.row input[type=number]{
+  flex:1;min-width:0;font:inherit;color:var(--text);background:var(--input);
+  border:2px solid var(--line);border-radius:0;padding:5px 7px;min-height:30px;
+  box-shadow:inset 2px 2px 0 rgba(0,0,0,.35)}
+.row input[type=number]{width:76px;flex:none}
+.row b{width:38px;text-align:right;font-weight:400;font-size:10px;flex:none;
+  color:var(--muted)}
+input[type=color]{width:46px;height:30px;border:2px solid var(--line);
+  border-radius:0;background:var(--input);padding:2px;cursor:pointer}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent);
+  width:15px;height:15px;border-radius:0}
+.radios{gap:16px}
+.radios label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.btns{display:flex;gap:6px}
+.btns button{flex:1;padding:6px 4px;font-size:11px}
+button.mini{padding:4px 8px;font-size:10px}
+button.wide{width:100%;margin-top:6px}
+.hint{margin:8px 0 0;font-size:10px;color:var(--muted);line-height:1.7}
+#wmImgName{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:10px;color:var(--muted)}
+.thumb{display:block;width:100%;margin-top:8px;border:2px solid var(--line);
+  background:var(--input)}
+footer{border-top:2px solid var(--line-dark);padding:7px 14px;font-size:10px;
+  color:var(--muted);display:flex;justify-content:space-between;gap:10px;
+  background:var(--panel)}
+#status{color:var(--text);font-size:11px}
+#status::before{content:"";display:inline-block;width:8px;height:8px;
+  background:var(--accent);box-shadow:2px 2px 0 var(--line-dark);
+  margin-right:7px;vertical-align:0}
+.foot-right{letter-spacing:.3px}
+#modal,#confirmModal{position:fixed;inset:0;background:var(--overlay);
+  display:flex;align-items:center;justify-content:center;z-index:50}
+#modal.hidden{display:none}
+#confirmModal{z-index:55}
+#toast{position:fixed;top:66px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:10px;max-width:min(620px,92vw);
+  padding:9px 10px 9px 12px;z-index:90;background:var(--panel);
+  border:2px solid var(--accent);box-shadow:5px 5px 0 var(--line-dark);
+  font-size:11px;line-height:1.6;color:var(--text)}
+#toast::before{content:"";flex:none;width:10px;height:10px;
+  background:var(--accent);box-shadow:2px 2px 0 var(--line-dark)}
+#toast.toast-error{border-color:var(--red)}
+#toast.toast-error::before{background:var(--red)}
+#toastText{flex:1;min-width:0;word-break:break-word;white-space:pre-wrap}
+#toastClose{flex:none;width:24px;height:24px;padding:0;font-size:13px;line-height:1;
+  color:var(--text);background:var(--panel-2);border:2px solid var(--line);
+  border-radius:0;cursor:pointer}
+#toastClose:hover{background:var(--hover)}
+#dropMask{position:fixed;inset:0;z-index:80;display:flex;align-items:center;
+  justify-content:center;font-size:18px;color:var(--drop-text);
+  background:var(--drop-bg);border:4px dashed var(--accent);
+  pointer-events:none}
+.dialog{background:var(--panel);border:2px solid var(--accent-light);
+  box-shadow:7px 7px 0 var(--line-dark);padding:18px;width:min(480px,92vw)}
+.dialog h4{margin:0 0 6px;font-size:16px;color:var(--accent-light);font-weight:400}
+.dialog p{margin:0 0 11px;font-size:11px;color:var(--muted)}
+.dialog input{width:100%;font:inherit;color:var(--text);background:var(--input);
+  border:2px solid var(--line);border-radius:0;padding:8px 10px;min-height:36px}
+.dialog input:focus{outline:2px solid var(--accent-light);border-color:var(--accent)}
+.dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#compressInfo{white-space:pre-line}
+.icon-btn{width:32px;padding:4px;display:flex;align-items:center;justify-content:center}
+.icon-btn svg{width:18px;height:18px;display:block}
+#btnTheme .icon-moon{display:none}
+:root[data-theme="light"] #btnTheme .icon-sun{display:none}
+:root[data-theme="light"] #btnTheme .icon-moon{display:block}
+:root[data-theme="light"] button.accent:hover{background:var(--accent-dark);
+  border-color:var(--accent-dark);color:#fff8ec}
+#aboutModal{position:fixed;inset:0;background:var(--overlay);z-index:60;
+  display:flex;align-items:center;justify-content:center;padding:20px}
+#aboutModal.hidden{display:none}
+.about{width:min(560px,94vw);max-height:88vh;overflow:auto}
+.about-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.about-lead{font-size:12px;line-height:1.8;color:var(--text);margin:10px 0}
+.about-meta{font-size:10px;color:var(--muted);letter-spacing:.5px;margin:0 0 14px}
+.about h5{margin:14px 0 4px;font-size:12px;font-weight:400;color:var(--accent-light);
+  letter-spacing:1px}
+.about-note{font-size:10px;line-height:1.7;color:var(--muted);margin:4px 0}
+.about a{color:var(--accent)}
+.sponsor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 6px}
+.sponsor-grid figure{margin:0;text-align:center}
+.sponsor-grid img{width:100%;max-width:150px;border:2px solid var(--line);
+  background:#fff;padding:4px;display:block;margin:0 auto;cursor:zoom-in}
+.sponsor-grid figcaption{font-size:10px;color:var(--muted);margin-top:5px}
+#qrModal{position:fixed;inset:0;background:var(--overlay);z-index:70;
+  display:flex;align-items:center;justify-content:center;padding:18px}
+#qrModal.hidden{display:none}
+.qr-view{background:var(--panel);border:2px solid var(--accent-light);
+  box-shadow:7px 7px 0 var(--line-dark);padding:12px;display:flex;
+  flex-direction:column;gap:10px;max-width:min(500px,94vw);max-height:92vh}
+.qr-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.qr-head h4{margin:0;font-size:13px;font-weight:400;color:var(--accent-light)}
+.qr-view img{max-width:min(480px,86vw);max-height:76vh;width:auto;height:auto;
+  object-fit:contain;background:#fff;border:2px solid var(--line);padding:6px;
+  display:block}
+.hidden{display:none !important}
+@media (max-width:1100px){
+  .author{display:none}
+  aside{width:300px}
+}
+@media (max-width:820px){
+  header{gap:6px}
+  .brand small{display:none}
+  .brand-title{font-size:16px}
+  main{flex-direction:column}
+  #stage{min-height:46vh;padding:14px 14px 60px}
+  #zoomBar{bottom:8px;padding:3px 4px;gap:3px}
+  .zoom-btn{min-width:24px;padding:2px 5px;font-size:11px}
+  #zoomLabel{min-width:44px;font-size:10px}
+  aside{width:100%;border-left:0;border-top:2px solid var(--line-dark);
+    max-height:44vh;padding:10px}
+  .foot-right{display:none}
+  #toast{top:10px;max-width:94vw}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="9" y="2" width="18" height="24" fill="var(--logo-paper)"
+            stroke="var(--logo-line)" stroke-width="1"/>
+      <rect x="13" y="3" width="12" height="3" fill="var(--logo-page)"/>
+      <rect x="4" y="5" width="20" height="25" fill="var(--logo-z)"/>
+      <path d="M5 6H18V7H19V8H20V9H21V10H22V11H23V30H5Z"
+            fill="var(--logo-page)"/>
+      <path d="M18 6H23V11L22 10L21 9L20 8L19 7Z" fill="var(--logo-fold)"/>
+      <g fill="var(--logo-z)">
+        <rect x="9" y="11" width="12" height="3"/>
+        <rect x="18" y="14" width="3" height="3"/>
+        <rect x="15" y="17" width="3" height="3"/>
+        <rect x="12" y="20" width="3" height="3"/>
+        <rect x="9" y="23" width="3" height="3"/>
+        <rect x="8" y="23" width="12" height="3"/>
+      </g>
+    </svg>
+    <div class="brand-text">
+      <span class="brand-title">页隐 <b>PDF</b></span>
+      <small data-i18n="tagline">LOCAL FIRST  //  本地处理 · 不上传互联网</small>
+    </div>
+  </div>
+  <button id="btnOpen" class="accent" data-i18n="open">打开 PDF</button>
+  <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden>
+  <button id="btnExport" data-i18n="export">导出 PDF</button>
+  <div class="nav">
+    <button id="btnPrev" data-i18n-title="prev" title="上一页">‹</button>
+    <span id="pageLabel" data-i18n="noFile">未打开文件</span>
+    <button id="btnNext" data-i18n-title="next" title="下一页">›</button>
+  </div>
+  <div class="spacer"></div>
+  <span class="muted" data-i18n="quality">导出质量</span>
+  <select id="dpi">
+    <option value="150">150 DPI</option>
+    <option value="200" selected>200 DPI</option>
+    <option value="300">300 DPI</option>
+  </select>
+  <select id="lang" aria-label="Language">
+    <option value="zh">中文</option>
+    <option value="en">English</option>
+    <option value="fr">Français</option>
+    <option value="ko">한국어</option>
+    <option value="ja">日本語</option>
+  </select>
+  <button id="btnTheme" class="icon-btn" title="切换到白天模式" aria-label="切换到白天模式">
+    <svg class="icon-sun" viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="6" y="6" width="4" height="4" fill="currentColor"/>
+      <rect x="7" y="0" width="2" height="3" fill="currentColor"/>
+      <rect x="7" y="13" width="2" height="3" fill="currentColor"/>
+      <rect x="0" y="7" width="3" height="2" fill="currentColor"/>
+      <rect x="13" y="7" width="3" height="2" fill="currentColor"/>
+      <rect x="2" y="2" width="2" height="2" fill="currentColor"/>
+      <rect x="12" y="2" width="2" height="2" fill="currentColor"/>
+      <rect x="2" y="12" width="2" height="2" fill="currentColor"/>
+      <rect x="12" y="12" width="2" height="2" fill="currentColor"/>
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 8 8" aria-hidden="true">
+      <g fill="currentColor">
+        <rect x="2" y="0" width="2" height="1"/>
+        <rect x="1" y="1" width="2" height="1"/>
+        <rect x="0" y="2" width="2" height="3"/>
+        <rect x="0" y="5" width="3" height="1"/>
+        <rect x="1" y="6" width="5" height="1"/>
+        <rect x="2" y="7" width="2" height="1"/>
+      </g>
+    </svg>
+  </button>
+  <button id="btnAbout" class="icon-btn" data-i18n-title="aboutBtn" title="关于" aria-label="关于">
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="7" y="3" width="2" height="2" fill="currentColor"/>
+      <rect x="7" y="7" width="2" height="6" fill="currentColor"/>
+    </svg>
+  </button>
+  <div class="author"><b>BY Max-Zzz</b><span>v1.6.0</span></div>
+</header>
+
+<main>
+  <div id="stageWrap">
+    <div id="stage">
+      <div id="placeholder" data-i18n="placeholder">点击选择 PDF，或把文件拖进来</div>
+      <div id="pageWrap">
+        <img id="pageImg" alt="">
+        <div id="overlay"><div id="rubber"></div></div>
+      </div>
+    </div>
+    <div id="zoomBar">
+      <button id="zoomOut" class="zoom-btn" data-i18n-title="zoomOut" title="缩小" aria-label="缩小">−</button>
+      <span id="zoomLabel" aria-live="polite">100%</span>
+      <button id="zoomIn" class="zoom-btn" data-i18n-title="zoomIn" title="放大" aria-label="放大">+</button>
+      <span class="zoom-sep"></span>
+      <button id="zoomFit" class="zoom-btn zoom-mode" data-i18n="fitPage" data-i18n-title="fitPage" title="整页">整页</button>
+      <button id="zoomWidth" class="zoom-btn zoom-mode" data-i18n="fitWidth" data-i18n-title="fitWidth" title="宽度">宽度</button>
+    </div>
+  </div>
+
+  <aside>
+    <section>
+      <h3 data-i18n="wmTitle">01 // 水印</h3>
+      <div class="row radios">
+        <label><input type="radio" name="wmMode" value="text" checked> <span data-i18n="wmTextMode">文字</span></label>
+        <label><input type="radio" name="wmMode" value="image"> <span data-i18n="wmImageMode">图片</span></label>
+      </div>
+      <div class="row"><span data-i18n="wmTextLabel">文字</span><input type="text" id="wmText" value="" data-i18n-placeholder="wmTextPlaceholder" placeholder="输入水印文字"></div>
+      <div class="row"><span data-i18n="wmFont">字体</span>
+        <select id="wmFont" style="flex:1;min-width:0">
+          <option value="sans" selected data-i18n="fontSans">黑体</option>
+          <option value="serif" data-i18n="fontSerif">宋体</option>
+          <option value="bold" data-i18n="fontBold">粗黑体</option>
+        </select>
+      </div>
+      <div class="row"><span data-i18n="wmSize">大小</span><input type="range" id="wmSize" min="2" max="40" value="12"><b id="wmSizeVal">12%</b></div>
+      <div class="row"><span data-i18n="wmAngle">角度</span><input type="range" id="wmAngle" min="-90" max="90" value="30"><b id="wmAngleVal">30°</b></div>
+      <div class="row"><span data-i18n="wmOpacity">不透明度</span><input type="range" id="wmOpacity" min="2" max="100" value="30"><b id="wmOpacityVal">30%</b></div>
+      <div class="row"><span data-i18n="wmColor">颜色</span><input type="color" id="wmColor" value="#808080"></div>
+      <div class="row"><label><input type="checkbox" id="wmTile"> <span data-i18n="wmTile">平铺水印</span></label></div>
+      <div class="row"><span data-i18n="wmTileSpace">平铺间距</span><input type="range" id="wmTileSpace" min="0" max="200" value="50" data-i18n-title="wmTileSpaceTitle" title="0% 最密，200% 最疏"><b id="wmTileSpaceVal">50%</b></div>
+      <div class="row"><span data-i18n="wmPosition">位置</span>
+        <select id="wmPosition" style="flex:1;min-width:0">
+          <option value="居中" data-i18n="posCenter">居中</option>
+          <option value="左上" data-i18n="posTL">左上</option>
+          <option value="右上" data-i18n="posTR">右上</option>
+          <option value="左下" data-i18n="posBL">左下</option>
+          <option value="右下" data-i18n="posBR">右下</option>
+        </select>
+      </div>
+      <div class="row">
+        <span data-i18n="wmPreset">预设</span>
+        <select id="wmPreset" style="flex:1;min-width:0"><option value="" data-i18n="none">（无）</option></select>
+        <button id="btnPresetSave" class="mini" data-i18n="save">保存</button>
+        <button id="btnPresetDelete" class="mini" data-i18n="del">删除</button>
+      </div>
+      <div class="row">
+        <span data-i18n="wmImage">图片</span><span id="wmImgName" data-empty="1">未选择</span>
+        <button id="btnWmImg" class="mini" data-i18n="choose">选择…</button>
+        <button id="btnWmImgClear" class="mini" data-i18n="clear">清除</button>
+      </div>
+      <input type="file" id="wmImgInput" accept="image/*" hidden>
+      <div class="row"><span data-i18n="imgWidth">图片宽度</span><input type="range" id="wmImgScale" min="5" max="100" value="40"><b id="wmImgScaleVal">40%</b></div>
+    </section>
+
+    <section>
+      <h3 data-i18n="mosaicTitle">02 // 马赛克</h3>
+      <div class="row"><span data-i18n="strength">强度</span><input type="range" id="strength" min="2" max="40" value="10"><b id="strengthVal">10</b></div>
+      <p class="hint" data-i18n="mosaicHint">在页面上拖动框选；点击框可选中/拖动，Delete 删除选中框。</p>
+      <div class="btns">
+        <button id="btnUndoRect" data-i18n="undo">撤销框选</button>
+        <button id="btnClearPage" data-i18n="clearPage">清除本页</button>
+        <button id="btnClearAll" data-i18n="clearAll">清除全部</button>
+      </div>
+      <div class="btns" style="margin-top:6px">
+        <button id="btnDelRect" data-i18n="delSel">删除选中框</button>
+        <button id="btnApplyAll" data-i18n="applyAll">应用到所有页</button>
+      </div>
+    </section>
+
+    <section>
+      <h3 data-i18n="redactTitle">03 // 自动打码</h3>
+      <div class="row"><span data-i18n="redactPreset">预设</span>
+        <select id="redactPreset" style="flex:1;min-width:0">
+          <option value="phone" selected data-i18n="phone">手机号</option>
+          <option value="id" data-i18n="idNumber">身份证号</option>
+          <option value="email" data-i18n="email">邮箱</option>
+          <option value="custom" data-i18n="custom">自定义</option>
+        </select>
+      </div>
+      <div class="row"><span data-i18n="pattern">内容</span><input type="text" id="redactPattern" value="(?&lt;!\d)1[3-9]\d{9}(?!\d)"></div>
+      <label class="row"><input type="checkbox" id="redactRegex" checked> <span data-i18n="regex">正则表达式</span></label>
+      <button id="btnRedact" class="wide" data-i18n="redactRun">查找并打码</button>
+      <p class="hint" data-i18n="redactHint">在所有页面搜索匹配文字并打码；误选的框可点选后删除。</p>
+    </section>
+
+    <section>
+      <h3 data-i18n="compressTitle">04 // 压缩</h3>
+      <div class="row"><span data-i18n="level">级别</span>
+        <select id="compressLevel" style="flex:1;min-width:0">
+          <option value="lossless" data-i18n="lossless">无损（只清理冗余）</option>
+          <option value="balanced" selected data-i18n="balanced">平衡（缩小图片）</option>
+          <option value="strong" data-i18n="strong">强力（体积更小）</option>
+        </select>
+      </div>
+      <p class="hint" id="compressInfo" data-i18n="compressIdle">打开 PDF 后显示整份文件的预估大小</p>
+      <img id="compressThumb" class="thumb hidden" alt="">
+      <button id="btnCompress" class="wide" data-i18n="compressRun">压缩并下载</button>
+    </section>
+
+    <section>
+      <h3 data-i18n="encTitle">05 // 输出加密</h3>
+      <label class="row"><input type="checkbox" id="encryptOn"> <span data-i18n="encToggle">导出/压缩时加密（AES-256）</span></label>
+      <div class="row"><span data-i18n="password">密码</span><input type="password" id="encryptPw" autocomplete="new-password"></div>
+      <div class="row"><span data-i18n="confirm">确认</span><input type="password" id="encryptPw2" autocomplete="new-password"></div>
+      <p class="hint" data-i18n="encHint">密码只保存在内存中，不写入磁盘；请牢记密码，PDF 无法找回。</p>
+    </section>
+
+    <section>
+      <h3 data-i18n="exportTitle">06 // 导出</h3>
+      <button id="btnExportSide" class="wide accent" data-i18n="exportRun">导出 PDF</button>
+      <p class="hint" data-i18n="exportHint">导出时会把马赛克和水印写入页面；打码区域会栅格化，无法还原。</p>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  <span id="status" data-i18n="ready">就绪</span>
+  <span class="foot-right"><span data-i18n="footerLocal">本地处理 · 不上传互联网</span> · BY Max-Zzz · v1.6.0</span>
+</footer>
+
+<div id="dropMask" class="hidden" data-i18n="dropHint">松开鼠标：打开 PDF（图片则设为水印）</div>
+
+<div id="toast" class="hidden" role="status" aria-live="polite">
+  <span id="toastText"></span>
+  <button id="toastClose" data-i18n-title="toastClose" aria-label="关闭提示">×</button>
+</div>
+
+<div id="modal" class="hidden">
+  <div class="dialog">
+    <h4 id="modalTitle">输入内容</h4>
+    <p id="modalHint"></p>
+    <input type="text" id="modalInput" spellcheck="false">
+    <div class="actions">
+      <button id="modalCancel" data-i18n="cancel">取消</button>
+      <button id="modalOk" class="accent" data-i18n="ok">确定</button>
+    </div>
+  </div>
+</div>
+
+<div id="confirmModal" class="hidden">
+  <div class="dialog">
+    <h4 id="confirmTitle"></h4>
+    <p id="confirmHint"></p>
+    <div class="actions">
+      <button id="confirmCancel" data-i18n="cancel">取消</button>
+      <button id="confirmOk" class="accent" data-i18n="ok">确定</button>
+    </div>
+  </div>
+</div>
+
+<div id="aboutModal" class="hidden">
+  <div class="dialog about">
+    <div class="about-head">
+      <h4 data-i18n="aboutTitle">关于页隐 PDF</h4>
+      <button id="aboutClose" class="mini" data-i18n="close">关闭</button>
+    </div>
+    <p class="about-lead" data-i18n="aboutIntro">页隐 PDF 是一款本地优先的 PDF 隐私工具：框选马赛克、自动打码、文字/图片水印、压缩与 AES-256 加密导出。所有处理都在你的电脑或 NAS 上完成，文件不会上传互联网。</p>
+    <p class="about-meta">v1.6.0 · BY Max-Zzz · AGPL-3.0</p>
+    <p class="about-note" data-i18n="aboutLicense">开源许可：AGPL-3.0 · 核心引擎 PyMuPDF</p>
+    <h5 data-i18n="aboutSponsor">赞助作者</h5>
+    <p class="about-note" data-i18n="aboutSponsorNote">赞助完全自愿，用于持续开发和维护。请只使用本页展示的收款码，付款前核对作者 Max-Zzz。</p>
+    <div class="sponsor-grid">
+      <figure>
+        <img src="/assets/sponsor/wechat-pay-qr.jpg" alt="WeChat Pay">
+        <figcaption data-i18n="sponsorWechat">微信支付</figcaption>
+      </figure>
+      <figure>
+        <img src="/assets/sponsor/alipay-qr.jpg" alt="Alipay">
+        <figcaption data-i18n="sponsorAlipay">支付宝</figcaption>
+      </figure>
+      <figure>
+        <img src="/assets/sponsor/afdian-qr.jpg" alt="Afdian">
+        <figcaption data-i18n="sponsorAfdian">爱发电</figcaption>
+      </figure>
+    </div>
+    <p class="about-note" data-i18n="qrHint">点击二维码可放大</p>
+    <p class="about-note"><a href="https://afdian.com/u/06824dcc238011ef917852540025c377" target="_blank" rel="noopener" data-i18n="sponsorMore">在爱发电赞助</a></p>
+  </div>
+</div>
+
+<div id="qrModal" class="hidden">
+  <div class="qr-view">
+    <div class="qr-head">
+      <h4 id="qrTitle"></h4>
+      <button id="qrClose" class="mini" data-i18n="close">关闭</button>
+    </div>
+    <img id="qrImage" alt="">
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const S = { sid: null, pages: 0, page: 0, rects: {}, name: "document", sel: null,
+            view: "fit", zoom: 1, pagePt: { w: 0, h: 0 } };
+
+const LANG_KEY = "yeyin_lang";
+const I18N = {
+  zh: {
+    tagline: "LOCAL FIRST  //  本地处理 · 不上传互联网",
+    open: "打开 PDF", export: "导出 PDF", prev: "上一页", next: "下一页",
+    noFile: "未打开文件", quality: "导出质量", page: "第 {page} / {pages} 页",
+    placeholder: "点击选择 PDF，或把文件拖进来",
+    wmTitle: "01 // 水印", wmTextMode: "文字", wmImageMode: "图片",
+    wmTextLabel: "文字", wmTextPlaceholder: "输入水印文字",
+    wmFont: "字体", fontSans: "黑体", fontSerif: "宋体", fontBold: "粗黑体",
+    wmSize: "大小", wmAngle: "角度", wmOpacity: "不透明度", wmColor: "颜色",
+    wmTile: "平铺水印", wmTileSpace: "平铺间距", wmTileSpaceTitle: "0% 最密，200% 最疏",
+    wmPosition: "位置", posCenter: "居中", posTL: "左上", posTR: "右上",
+    posBL: "左下", posBR: "右下",
+    wmPreset: "预设", none: "（无）", save: "保存", del: "删除",
+    wmImage: "图片", notSelected: "未选择", choose: "选择…", clear: "清除",
+    imgWidth: "图片宽度",
+    mosaicTitle: "02 // 马赛克", strength: "强度",
+    mosaicHint: "在页面上拖动框选；点击框可选中/拖动，Delete 删除选中框。",
+    undo: "撤销框选", clearPage: "清除本页", clearAll: "清除全部",
+    delSel: "删除选中框", applyAll: "应用到所有页",
+    redactTitle: "03 // 自动打码", redactPreset: "预设",
+    phone: "手机号", idNumber: "身份证号", email: "邮箱", custom: "自定义",
+    pattern: "内容", regex: "正则表达式", redactRun: "查找并打码",
+    redactHint: "在所有页面搜索匹配文字并打码；误选的框可点选后删除。",
+    compressTitle: "04 // 压缩", level: "级别",
+    lossless: "无损（只清理冗余）", balanced: "平衡（缩小图片）",
+    strong: "强力（体积更小）", compressIdle: "打开 PDF 后显示整份文件的预估大小",
+    compressRun: "压缩并下载",
+    encTitle: "05 // 输出加密", encToggle: "导出/压缩时加密（AES-256）",
+    password: "密码", confirm: "确认",
+    encHint: "密码只保存在内存中，不写入磁盘；请牢记密码，PDF 无法找回。",
+    exportTitle: "06 // 导出", exportRun: "导出 PDF",
+    exportHint: "导出时会把马赛克和水印写入页面；打码区域会栅格化，无法还原。",
+    ready: "就绪", footerLocal: "本地处理 · 不上传互联网",
+    dropHint: "松开鼠标：打开 PDF（图片则设为水印）",
+    modalTitle: "输入内容", cancel: "取消", ok: "确定",
+    alertEncryptEmpty: "已勾选加密，但密码为空。",
+    alertEncryptMismatch: "两次输入的密码不一致。",
+    importNotPdf: "只能导入 PDF 文件。其他格式请先转成 PDF；图片可在水印区作为图片水印使用。",
+    savedAs: "已保存：{name}",
+    downloaded: "已开始下载：{name}",
+    saveCancelled: "已取消保存",
+    saveFailed: "保存失败：{err}",
+    toastClose: "关闭提示",
+    aboutTitle: "关于页隐 PDF",
+    aboutIntro: "页隐 PDF 是一款本地优先的 PDF 隐私工具：框选马赛克、自动打码、文字/图片水印、压缩与 AES-256 加密导出。所有处理都在你的电脑或 NAS 上完成，文件不会上传互联网。",
+    aboutLicense: "开源许可：AGPL-3.0 · 核心引擎 PyMuPDF",
+    aboutSponsor: "赞助作者",
+    aboutSponsorNote: "赞助完全自愿，用于持续开发和维护。请只使用本页展示的收款码，付款前核对作者 Max-Zzz。",
+    sponsorWechat: "微信支付", sponsorAlipay: "支付宝", sponsorAfdian: "爱发电",
+    qrHint: "点击二维码可放大",
+    sponsorMore: "在爱发电赞助",
+    close: "关闭",
+    themeLight: "切换到白天模式", themeDark: "切换到夜间模式",
+    aboutBtn: "关于",
+    zoomOut: "缩小", zoomIn: "放大", fitPage: "整页", fitWidth: "宽度",
+    srv: {
+      need_login: "需要访问口令",
+      too_large: "文件太大（上限 256MB）",
+      session_expired: "会话已过期，请重新上传 PDF",
+      locked: "该 PDF 已加密，请先输入密码",
+      need_password: "该 PDF 已加密，请先输入密码",
+      no_file: "没有收到文件",
+      cannot_parse: "无法解析这个 PDF",
+      no_pages: "这个 PDF 没有页面",
+      too_many_pages: "页数太多（上限 {limit} 页）",
+      not_encrypted: "这个文件不需要密码",
+      wrong_password: "密码错误",
+      cannot_decrypt: "无法解密这个 PDF",
+      decrypt_check: "解密后的内容校验失败，无法安全打开",
+      bad_page: "页码无效",
+      preview_failed: "预览生成失败",
+      empty_pattern: "请输入要打码的关键词或正则表达式",
+      search_failed: "搜索失败",
+      no_image: "没有收到图片",
+      bad_image: "无法解析这张图片",
+      estimate_failed: "压缩预估失败",
+      encrypt_empty: "已启用加密，但密码为空",
+      compress_failed: "压缩失败",
+      export_busy: "正在导出，请稍候",
+      export_failed: "导出失败",
+      export_not_ready: "导出文件尚未准备好",
+      login_wrong: "口令错误，请重试",
+    },
+    status: {
+      loginNeeded: "需要登录",
+      network: "网络错误：{err}",
+      previewFailed: "预览失败",
+      opening: "正在打开…",
+      openFailed: "打开失败",
+      opened: "已打开：{name}",
+      deletedRect: "已删除选中的马赛克框",
+      selectRectFirst: "请先在页面上点选一个马赛克框",
+      noRectsPage: "本页还没有马赛克框",
+      onePageOnly: "当前文档只有一页",
+      applyAllTitle: "应用到所有页",
+      applyAllConfirm: "把本页的 {count} 个框应用到全部 {pages} 页？其他页原有的框会被替换。",
+      appliedAll: "已把本页的框应用到全部 {pages} 页",
+      unlockTitle: "PDF 已加密",
+      unlockHint: "请输入打开密码：",
+      unlockWrong: "密码错误，请重新输入（还可尝试 {left} 次）：",
+      unlockCancelled: "已取消打开加密 PDF",
+      unlocked: "已解密打开：{name}",
+      wrongPassword: "密码错误",
+      presetApplied: "已应用水印预设：{name}",
+      presetSaveTitle: "保存水印预设",
+      presetName: "预设名称：",
+      presetDefault: "我的预设",
+      presetSaved: "已保存水印预设：{name}",
+      selectPreset: "请选择一个水印预设",
+      presetDeleteTitle: "删除预设",
+      presetDeleteConfirm: "删除水印预设「{name}」？",
+      presetDeleted: "已删除水印预设：{name}",
+      openFirst: "请先打开一个 PDF",
+      needPattern: "请输入要打码的关键词或正则表达式",
+      searching: "正在搜索…",
+      searchFailed: "搜索失败",
+      noMatches: "自动打码：没有找到匹配的文字",
+      redactDone: "自动打码：{count} 处（涉及 {pages} 页），误选可点选删除",
+      estimating: "正在计算整份文件的预估大小…",
+      estimateLine: "整份预估 {size}（原 {orig}，{sign}{pct}%）",
+      estimatePlain: "整份预估 {size}",
+      noImages: "该文件没有内嵌图片，三档结果接近；含图片的 PDF 差异会明显。",
+      estimateFailed: "预估失败",
+      estimateFailedErr: "预估失败：{err}",
+      compressing: "正在压缩整份文件…",
+      compressFailed: "压缩失败",
+      compressed: "已压缩{encrypted}：{before} → {after}",
+      encryptTag: "（AES-256 加密）",
+      exportFailed: "导出失败",
+      exportFailedErr: "导出失败：{err}",
+      exportLost: "导出状态丢失，请重试",
+      exportProgress: "正在导出 {done} / {total} 页…",
+      exporting: "正在导出…",
+      downloadFailed: "下载导出文件失败",
+      exported: "已导出{encrypted}：{name}",
+      dropInvalid: "请拖入 PDF 文件（图片会设为水印）",
+      imageSet: "已设为图片水印：{name}",
+      imageFailed: "图片水印设置失败",
+      imageCleared: "已清除图片水印",
+    },
+    compressedSuffix: "_压缩.pdf",
+    exportedSuffix: "_已处理.pdf",
+  },
+
+  en: {
+    tagline: "LOCAL FIRST  //  ON-DEVICE · NEVER UPLOADED",
+    open: "Open PDF", export: "Export PDF", prev: "Previous page", next: "Next page",
+    noFile: "No file open", quality: "Export quality", page: "Page {page} / {pages}",
+    placeholder: "Click to choose a PDF, or drop a file here",
+    wmTitle: "01 // WATERMARK", wmTextMode: "Text", wmImageMode: "Image",
+    wmTextLabel: "Text", wmTextPlaceholder: "Enter watermark text",
+    wmFont: "Font", fontSans: "Sans", fontSerif: "Serif", fontBold: "Black",
+    wmSize: "Size", wmAngle: "Angle", wmOpacity: "Opacity", wmColor: "Color",
+    wmTile: "Tile watermark", wmTileSpace: "Tile spacing",
+    wmTileSpaceTitle: "0% densest, 200% sparsest",
+    wmPosition: "Position", posCenter: "Center", posTL: "Top left", posTR: "Top right",
+    posBL: "Bottom left", posBR: "Bottom right",
+    wmPreset: "Preset", none: "(None)", save: "Save", del: "Delete",
+    wmImage: "Image", notSelected: "Not selected", choose: "Choose…", clear: "Clear",
+    imgWidth: "Image width",
+    mosaicTitle: "02 // MOSAIC", strength: "Strength",
+    mosaicHint: "Drag on the page to select an area; click a box to select or move it; Delete removes it.",
+    undo: "Undo box", clearPage: "Clear page", clearAll: "Clear all",
+    delSel: "Delete selected", applyAll: "Apply to all pages",
+    redactTitle: "03 // AUTO REDACT", redactPreset: "Preset",
+    phone: "Phone (CN)", idNumber: "ID (CN)", email: "Email", custom: "Custom",
+    pattern: "Pattern", regex: "Regular expression", redactRun: "Find & redact",
+    redactHint: "Search every page for matching text and redact it; click a wrong box to delete it.",
+    compressTitle: "04 // COMPRESS", level: "Level",
+    lossless: "Lossless (cleanup only)", balanced: "Balanced (shrink images)",
+    strong: "Strong (smallest file)",
+    compressIdle: "Open a PDF to see the estimated size",
+    compressRun: "Compress & download",
+    encTitle: "05 // ENCRYPTION", encToggle: "Encrypt on export/compress (AES-256)",
+    password: "Password", confirm: "Confirm",
+    encHint: "Passwords stay in memory and are never written to disk. There is no recovery if you lose one.",
+    exportTitle: "06 // EXPORT", exportRun: "Export PDF",
+    exportHint: "Mosaic and watermark are baked into the page; redacted areas are rasterized and cannot be restored.",
+    ready: "Ready", footerLocal: "On-device · never uploaded",
+    dropHint: "Drop to open a PDF (images become the watermark)",
+    modalTitle: "Enter a value", cancel: "Cancel", ok: "OK",
+    alertEncryptEmpty: "Encryption is on, but the password is empty.",
+    alertEncryptMismatch: "The two passwords do not match.",
+    importNotPdf: "Only PDF files can be imported. Convert other formats to PDF first; images can be used as image watermarks.",
+    savedAs: "Saved: {name}",
+    downloaded: "Download started: {name}",
+    saveCancelled: "Save cancelled",
+    saveFailed: "Save failed: {err}",
+    toastClose: "Close notification",
+    aboutTitle: "About Yeyin PDF",
+    aboutIntro: "Yeyin PDF is a local-first privacy tool for PDFs: mosaic, auto redaction, text/image watermarks, compression and AES-256 encrypted export. Everything runs on your computer or NAS; files are never uploaded.",
+    aboutLicense: "License: AGPL-3.0 · core engine PyMuPDF",
+    aboutSponsor: "Sponsor the author",
+    aboutSponsorNote: "Sponsorship is voluntary and supports ongoing development. Only use the QR codes shown here, and verify the author is Max-Zzz.",
+    sponsorWechat: "WeChat Pay", sponsorAlipay: "Alipay", sponsorAfdian: "Afdian",
+    sponsorMore: "Sponsor on Afdian",
+    qrHint: "Click a QR code to enlarge it",
+    close: "Close",
+    themeLight: "Switch to light theme", themeDark: "Switch to dark theme",
+    aboutBtn: "About",
+    zoomOut: "Zoom out", zoomIn: "Zoom in", fitPage: "Fit page", fitWidth: "Fit width",
+    srv: {
+      need_login: "Password required",
+      too_large: "File is too large (256 MB limit)",
+      session_expired: "Session expired. Please upload the PDF again.",
+      locked: "This PDF is encrypted. Enter its password first.",
+      need_password: "This PDF is encrypted. Enter its password first.",
+      no_file: "No file received",
+      cannot_parse: "Could not parse this PDF",
+      no_pages: "This PDF has no pages",
+      too_many_pages: "Too many pages (limit {limit})",
+      not_encrypted: "This file does not need a password",
+      wrong_password: "Wrong password",
+      cannot_decrypt: "Could not decrypt this PDF",
+      decrypt_check: "Decrypted content failed validation and cannot be opened safely",
+      bad_page: "Invalid page number",
+      preview_failed: "Preview failed",
+      empty_pattern: "Enter a keyword or regular expression to redact",
+      search_failed: "Search failed",
+      no_image: "No image received",
+      bad_image: "Could not parse this image",
+      estimate_failed: "Size estimate failed",
+      encrypt_empty: "Encryption is enabled, but the password is empty",
+      compress_failed: "Compression failed",
+      export_busy: "An export is already running. Please wait.",
+      export_failed: "Export failed",
+      export_not_ready: "The exported file is not ready",
+      login_wrong: "Wrong password. Please try again.",
+    },
+    status: {
+      loginNeeded: "Please sign in",
+      network: "Network error: {err}",
+      previewFailed: "Preview failed",
+      opening: "Opening…",
+      openFailed: "Could not open the file",
+      opened: "Opened: {name}",
+      deletedRect: "Deleted the selected mosaic box",
+      selectRectFirst: "Select a mosaic box on the page first",
+      noRectsPage: "No mosaic boxes on this page yet",
+      onePageOnly: "This document has only one page",
+      applyAllTitle: "Apply to all pages",
+      applyAllConfirm: "Apply the {count} boxes from this page to all {pages} pages? Existing boxes on other pages will be replaced.",
+      appliedAll: "Applied this page's boxes to all {pages} pages",
+      unlockTitle: "PDF is encrypted",
+      unlockHint: "Enter the open password:",
+      unlockWrong: "Wrong password. Try again ({left} attempts left):",
+      unlockCancelled: "Cancelled opening the encrypted PDF",
+      unlocked: "Decrypted and opened: {name}",
+      wrongPassword: "Wrong password",
+      presetApplied: "Applied watermark preset: {name}",
+      presetSaveTitle: "Save watermark preset",
+      presetName: "Preset name:",
+      presetDefault: "My preset",
+      presetSaved: "Saved watermark preset: {name}",
+      selectPreset: "Select a watermark preset",
+      presetDeleteTitle: "Delete preset",
+      presetDeleteConfirm: "Delete watermark preset \"{name}\"?",
+      presetDeleted: "Deleted watermark preset: {name}",
+      openFirst: "Open a PDF first",
+      needPattern: "Enter a keyword or regular expression to redact",
+      searching: "Searching…",
+      searchFailed: "Search failed",
+      noMatches: "Auto redact: no matches found",
+      redactDone: "Auto redact: {count} matches on {pages} page(s); click a wrong box to delete it",
+      estimating: "Calculating the estimated size…",
+      estimateLine: "Estimated total {size} (from {orig}, {sign}{pct}%)",
+      estimatePlain: "Estimated total {size}",
+      noImages: "This file has no embedded images, so all three levels are similar; PDFs with images differ more.",
+      estimateFailed: "Estimate failed",
+      estimateFailedErr: "Estimate failed: {err}",
+      compressing: "Compressing the whole file…",
+      compressFailed: "Compression failed",
+      compressed: "Compressed{encrypted}: {before} → {after}",
+      encryptTag: " (AES-256)",
+      exportFailed: "Export failed",
+      exportFailedErr: "Export failed: {err}",
+      exportLost: "Export state was lost; please retry",
+      exportProgress: "Exporting {done} / {total} pages…",
+      exporting: "Exporting…",
+      downloadFailed: "Could not download the exported file",
+      exported: "Exported{encrypted}: {name}",
+      dropInvalid: "Drop a PDF file (images become the watermark)",
+      imageSet: "Watermark image set: {name}",
+      imageFailed: "Could not set the watermark image",
+      imageCleared: "Watermark image cleared",
+    },
+    compressedSuffix: "_compressed.pdf",
+    exportedSuffix: "_processed.pdf",
+  },
+
+  fr: {
+    tagline: "LOCAL FIRST  //  TRAITEMENT LOCAL · AUCUN ENVOI",
+    open: "Ouvrir un PDF", export: "Exporter le PDF", prev: "Page précédente",
+    next: "Page suivante", noFile: "Aucun fichier ouvert", quality: "Qualité d'export",
+    page: "Page {page} / {pages}",
+    placeholder: "Cliquez pour choisir un PDF, ou déposez un fichier ici",
+    wmTitle: "01 // FILIGRANE", wmTextMode: "Texte", wmImageMode: "Image",
+    wmTextLabel: "Texte", wmTextPlaceholder: "Saisir le texte du filigrane",
+    wmFont: "Police", fontSans: "Sans", fontSerif: "Serif", fontBold: "Gras",
+    wmSize: "Taille", wmAngle: "Angle", wmOpacity: "Opacité", wmColor: "Couleur",
+    wmTile: "Filigrane répété", wmTileSpace: "Espacement",
+    wmTileSpaceTitle: "0 % = plus dense, 200 % = plus espacé",
+    wmPosition: "Position", posCenter: "Centre", posTL: "Haut gauche",
+    posTR: "Haut droite", posBL: "Bas gauche", posBR: "Bas droite",
+    wmPreset: "Préréglage", none: "(Aucun)", save: "Enregistrer", del: "Supprimer",
+    wmImage: "Image", notSelected: "Non sélectionnée", choose: "Choisir…",
+    clear: "Effacer", imgWidth: "Largeur de l'image",
+    mosaicTitle: "02 // MOSAÏQUE", strength: "Intensité",
+    mosaicHint: "Faites glisser sur la page pour sélectionner une zone ; cliquez sur un cadre pour le sélectionner ou le déplacer, Suppr pour le supprimer.",
+    undo: "Annuler le cadre", clearPage: "Effacer la page", clearAll: "Tout effacer",
+    delSel: "Supprimer la sélection", applyAll: "Appliquer à toutes les pages",
+    redactTitle: "03 // MASQUAGE AUTO", redactPreset: "Préréglage",
+    phone: "Téléphone (CN)", idNumber: "N° ID (CN)", email: "E-mail",
+    custom: "Personnalisé", pattern: "Motif", regex: "Expression régulière",
+    redactRun: "Rechercher et masquer",
+    redactHint: "Recherche le texte correspondant sur toutes les pages et le masque ; cliquez sur un cadre erroné pour le supprimer.",
+    compressTitle: "04 // COMPRESSION", level: "Niveau",
+    lossless: "Sans perte (nettoyage)", balanced: "Équilibré (images réduites)",
+    strong: "Fort (fichier plus petit)",
+    compressIdle: "Ouvrez un PDF pour voir la taille estimée",
+    compressRun: "Compresser et télécharger",
+    encTitle: "05 // CHIFFREMENT", encToggle: "Chiffrer à l'export/compression (AES-256)",
+    password: "Mot de passe", confirm: "Confirmation",
+    encHint: "Le mot de passe reste en mémoire et n'est jamais écrit sur le disque. Il est impossible à récupérer.",
+    exportTitle: "06 // EXPORT", exportRun: "Exporter le PDF",
+    exportHint: "La mosaïque et le filigrane sont intégrés à la page ; les zones masquées sont rasterisées et irréversibles.",
+    ready: "Prêt", footerLocal: "Traitement local · aucun envoi",
+    dropHint: "Déposez pour ouvrir un PDF (une image devient le filigrane)",
+    modalTitle: "Saisir une valeur", cancel: "Annuler", ok: "OK",
+    alertEncryptEmpty: "Le chiffrement est activé, mais le mot de passe est vide.",
+    alertEncryptMismatch: "Les deux mots de passe ne correspondent pas.",
+    importNotPdf: "Seuls les fichiers PDF peuvent être importés. Convertissez les autres formats en PDF ; les images peuvent servir de filigrane.",
+    savedAs: "Enregistré : {name}",
+    downloaded: "Téléchargement lancé : {name}",
+    saveCancelled: "Enregistrement annulé",
+    saveFailed: "Échec de l'enregistrement : {err}",
+    toastClose: "Fermer la notification",
+    aboutTitle: "À propos de Yeyin PDF",
+    aboutIntro: "Yeyin PDF est un outil de confidentialité PDF local-first : mosaïque, masquage automatique, filigranes texte/image, compression et export chiffré AES-256. Tout s'exécute sur votre ordinateur ou votre NAS ; les fichiers ne sont jamais envoyés.",
+    aboutLicense: "Licence : AGPL-3.0 · moteur principal PyMuPDF",
+    aboutSponsor: "Soutenir l'auteur",
+    aboutSponsorNote: "Le soutien est volontaire et finance le développement. N'utilisez que les QR codes affichés ici et vérifiez l'auteur Max-Zzz.",
+    sponsorWechat: "WeChat Pay", sponsorAlipay: "Alipay", sponsorAfdian: "Afdian",
+    sponsorMore: "Soutenir sur Afdian",
+    qrHint: "Cliquez sur un QR code pour l'agrandir",
+    close: "Fermer",
+    themeLight: "Passer au thème clair", themeDark: "Passer au thème sombre",
+    aboutBtn: "À propos",
+    zoomOut: "Zoom arrière", zoomIn: "Zoom avant", fitPage: "Page entière", fitWidth: "Largeur",
+    srv: {
+      need_login: "Mot de passe requis",
+      too_large: "Fichier trop volumineux (limite 256 Mo)",
+      session_expired: "Session expirée. Veuillez importer à nouveau le PDF.",
+      locked: "Ce PDF est chiffré. Saisissez d'abord son mot de passe.",
+      need_password: "Ce PDF est chiffré. Saisissez d'abord son mot de passe.",
+      no_file: "Aucun fichier reçu",
+      cannot_parse: "Impossible d'analyser ce PDF",
+      no_pages: "Ce PDF ne contient aucune page",
+      too_many_pages: "Trop de pages (limite {limit})",
+      not_encrypted: "Ce fichier n'a pas besoin de mot de passe",
+      wrong_password: "Mot de passe incorrect",
+      cannot_decrypt: "Impossible de déchiffrer ce PDF",
+      decrypt_check: "Le contenu déchiffré n'a pas passé la validation et ne peut pas être ouvert en sécurité",
+      bad_page: "Numéro de page invalide",
+      preview_failed: "Échec de l'aperçu",
+      empty_pattern: "Saisissez un mot-clé ou une expression régulière à masquer",
+      search_failed: "Échec de la recherche",
+      no_image: "Aucune image reçue",
+      bad_image: "Impossible d'analyser cette image",
+      estimate_failed: "Échec de l'estimation de taille",
+      encrypt_empty: "Le chiffrement est activé, mais le mot de passe est vide",
+      compress_failed: "Échec de la compression",
+      export_busy: "Un export est déjà en cours. Veuillez patienter.",
+      export_failed: "Échec de l'export",
+      export_not_ready: "Le fichier exporté n'est pas prêt",
+      login_wrong: "Mot de passe incorrect. Veuillez réessayer.",
+    },
+    status: {
+      loginNeeded: "Connexion requise",
+      network: "Erreur réseau : {err}",
+      previewFailed: "Échec de l'aperçu",
+      opening: "Ouverture…",
+      openFailed: "Impossible d'ouvrir le fichier",
+      opened: "Ouvert : {name}",
+      deletedRect: "Cadre de mosaïque supprimé",
+      selectRectFirst: "Sélectionnez d'abord un cadre de mosaïque",
+      noRectsPage: "Aucun cadre de mosaïque sur cette page",
+      onePageOnly: "Ce document ne contient qu'une page",
+      applyAllTitle: "Appliquer à toutes les pages",
+      applyAllConfirm: "Appliquer les {count} cadres de cette page aux {pages} pages ? Les cadres existants des autres pages seront remplacés.",
+      appliedAll: "Cadres appliqués aux {pages} pages",
+      unlockTitle: "PDF chiffré",
+      unlockHint: "Saisissez le mot de passe d'ouverture :",
+      unlockWrong: "Mot de passe incorrect. Réessayez ({left} essais restants) :",
+      unlockCancelled: "Ouverture du PDF chiffré annulée",
+      unlocked: "Déchiffré et ouvert : {name}",
+      wrongPassword: "Mot de passe incorrect",
+      presetApplied: "Préréglage de filigrane appliqué : {name}",
+      presetSaveTitle: "Enregistrer le préréglage",
+      presetName: "Nom du préréglage :",
+      presetDefault: "Mon préréglage",
+      presetSaved: "Préréglage enregistré : {name}",
+      selectPreset: "Sélectionnez un préréglage de filigrane",
+      presetDeleteTitle: "Supprimer le préréglage",
+      presetDeleteConfirm: "Supprimer le préréglage « {name} » ?",
+      presetDeleted: "Préréglage supprimé : {name}",
+      openFirst: "Ouvrez d'abord un PDF",
+      needPattern: "Saisissez un mot-clé ou une expression régulière à masquer",
+      searching: "Recherche…",
+      searchFailed: "Échec de la recherche",
+      noMatches: "Masquage auto : aucune correspondance",
+      redactDone: "Masquage auto : {count} correspondances sur {pages} page(s) ; cliquez sur un cadre erroné pour le supprimer",
+      estimating: "Calcul de la taille estimée…",
+      estimateLine: "Estimation totale {size} (avant {orig}, {sign}{pct} %)",
+      estimatePlain: "Estimation totale {size}",
+      noImages: "Aucune image intégrée : les trois niveaux donnent un résultat proche ; les PDF avec images varient davantage.",
+      estimateFailed: "Échec de l'estimation",
+      estimateFailedErr: "Échec de l'estimation : {err}",
+      compressing: "Compression du fichier…",
+      compressFailed: "Échec de la compression",
+      compressed: "Compressé{encrypted} : {before} → {after}",
+      encryptTag: " (AES-256)",
+      exportFailed: "Échec de l'export",
+      exportFailedErr: "Échec de l'export : {err}",
+      exportLost: "État de l'export perdu, veuillez réessayer",
+      exportProgress: "Export {done} / {total} pages…",
+      exporting: "Export en cours…",
+      downloadFailed: "Impossible de télécharger le fichier exporté",
+      exported: "Exporté{encrypted} : {name}",
+      dropInvalid: "Déposez un fichier PDF (une image devient le filigrane)",
+      imageSet: "Image de filigrane définie : {name}",
+      imageFailed: "Impossible de définir l'image de filigrane",
+      imageCleared: "Image de filigrane effacée",
+    },
+    compressedSuffix: "_compresse.pdf",
+    exportedSuffix: "_traite.pdf",
+  },
+
+  ko: {
+    tagline: "LOCAL FIRST  //  로컬 처리 · 업로드 없음",
+    open: "PDF 열기", export: "PDF 내보내기", prev: "이전 페이지", next: "다음 페이지",
+    noFile: "열린 파일 없음", quality: "내보내기 품질", page: "{page} / {pages} 페이지",
+    placeholder: "클릭해 PDF를 선택하거나 파일을 여기에 놓으세요",
+    wmTitle: "01 // 워터마크", wmTextMode: "텍스트", wmImageMode: "이미지",
+    wmTextLabel: "텍스트", wmTextPlaceholder: "워터마크 문구 입력",
+    wmFont: "글꼴", fontSans: "고딕", fontSerif: "명조", fontBold: "볼드",
+    wmSize: "크기", wmAngle: "각도", wmOpacity: "불투명도", wmColor: "색상",
+    wmTile: "워터마크 타일", wmTileSpace: "타일 간격",
+    wmTileSpaceTitle: "0% = 가장 촘촘함, 200% = 가장 넓음",
+    wmPosition: "위치", posCenter: "가운데", posTL: "왼쪽 위", posTR: "오른쪽 위",
+    posBL: "왼쪽 아래", posBR: "오른쪽 아래",
+    wmPreset: "프리셋", none: "(없음)", save: "저장", del: "삭제",
+    wmImage: "이미지", notSelected: "선택 안 됨", choose: "선택…", clear: "지우기",
+    imgWidth: "이미지 너비",
+    mosaicTitle: "02 // 모자이크", strength: "강도",
+    mosaicHint: "페이지에서 드래그해 영역을 선택하세요. 상자를 클릭해 선택·이동하고 Delete로 삭제합니다.",
+    undo: "선택 취소", clearPage: "현재 페이지 지우기", clearAll: "전체 지우기",
+    delSel: "선택 영역 삭제", applyAll: "모든 페이지에 적용",
+    redactTitle: "03 // 자동 마스킹", redactPreset: "프리셋",
+    phone: "휴대폰(중국)", idNumber: "주민번호(중국)", email: "이메일",
+    custom: "사용자 지정", pattern: "패턴", regex: "정규식",
+    redactRun: "찾아서 마스킹",
+    redactHint: "모든 페이지에서 일치하는 텍스트를 찾아 마스킹합니다. 잘못된 상자는 클릭해 삭제할 수 있습니다.",
+    compressTitle: "04 // 압축", level: "수준",
+    lossless: "무손실(중복 정리만)", balanced: "균형(이미지 축소)",
+    strong: "강력(더 작은 파일)", compressIdle: "PDF를 열면 예상 크기가 표시됩니다",
+    compressRun: "압축 후 다운로드",
+    encTitle: "05 // 출력 암호화", encToggle: "내보내기·압축 시 암호화(AES-256)",
+    password: "비밀번호", confirm: "확인",
+    encHint: "비밀번호는 메모리에만 보관되며 디스크에 저장되지 않습니다. 분실 시 복구할 수 없습니다.",
+    exportTitle: "06 // 내보내기", exportRun: "PDF 내보내기",
+    exportHint: "모자이크와 워터마크가 페이지에 반영되며, 마스킹 영역은 래스터화되어 복원할 수 없습니다.",
+    ready: "준비됨", footerLocal: "로컬 처리 · 업로드 없음",
+    dropHint: "놓으면 PDF를 엽니다(이미지는 워터마크로 설정)",
+    modalTitle: "값 입력", cancel: "취소", ok: "확인",
+    alertEncryptEmpty: "암호화가 켜져 있지만 비밀번호가 비어 있습니다.",
+    alertEncryptMismatch: "두 비밀번호가 일치하지 않습니다.",
+    importNotPdf: "PDF 파일만 가져올 수 있습니다. 다른 형식은 PDF로 변환한 뒤 시도하세요. 이미지는 이미지 워터마크로 사용할 수 있습니다.",
+    savedAs: "저장됨: {name}",
+    downloaded: "다운로드 시작됨: {name}",
+    saveCancelled: "저장이 취소되었습니다",
+    saveFailed: "저장 실패: {err}",
+    toastClose: "알림 닫기",
+    aboutTitle: "页隐 PDF 정보",
+    aboutIntro: "页隐 PDF는 로컬 우선 PDF 개인정보 보호 도구입니다. 모자이크, 자동 마스킹, 텍스트·이미지 워터마크, 압축, AES-256 암호화 내보내기를 제공합니다. 모든 처리는 내 컴퓨터나 NAS에서 이루어지며 파일은 업로드되지 않습니다.",
+    aboutLicense: "라이선스: AGPL-3.0 · 핵심 엔진 PyMuPDF",
+    aboutSponsor: "개발자 후원",
+    aboutSponsorNote: "후원은 자발적이며 지속적인 개발을 지원합니다. 여기에 표시된 QR 코드만 사용하고 개발자 Max-Zzz인지 확인하세요.",
+    sponsorWechat: "위챗페이", sponsorAlipay: "알리페이", sponsorAfdian: "애프디안",
+    sponsorMore: "애프디안에서 후원",
+    qrHint: "QR 코드를 클릭하면 크게 볼 수 있습니다",
+    close: "닫기",
+    themeLight: "라이트 테마로 전환", themeDark: "다크 테마로 전환",
+    aboutBtn: "정보",
+    zoomOut: "축소", zoomIn: "확대", fitPage: "전체 페이지", fitWidth: "너비 맞춤",
+    srv: {
+      need_login: "비밀번호가 필요합니다",
+      too_large: "파일이 너무 큽니다(256MB 제한)",
+      session_expired: "세션이 만료되었습니다. PDF를 다시 업로드하세요.",
+      locked: "이 PDF는 암호화되어 있습니다. 먼저 비밀번호를 입력하세요.",
+      need_password: "이 PDF는 암호화되어 있습니다. 먼저 비밀번호를 입력하세요.",
+      no_file: "파일을 받지 못했습니다",
+      cannot_parse: "이 PDF를 분석할 수 없습니다",
+      no_pages: "이 PDF에는 페이지가 없습니다",
+      too_many_pages: "페이지가 너무 많습니다(최대 {limit}페이지)",
+      not_encrypted: "이 파일은 비밀번호가 필요하지 않습니다",
+      wrong_password: "비밀번호가 틀렸습니다",
+      cannot_decrypt: "이 PDF를 복호화할 수 없습니다",
+      decrypt_check: "복호화된 내용이 검증을 통과하지 못해 안전하게 열 수 없습니다",
+      bad_page: "잘못된 페이지 번호입니다",
+      preview_failed: "미리보기 생성 실패",
+      empty_pattern: "마스킹할 키워드 또는 정규식을 입력하세요",
+      search_failed: "검색 실패",
+      no_image: "이미지를 받지 못했습니다",
+      bad_image: "이 이미지를 분석할 수 없습니다",
+      estimate_failed: "크기 예측 실패",
+      encrypt_empty: "암호화가 켜져 있지만 비밀번호가 비어 있습니다",
+      compress_failed: "압축 실패",
+      export_busy: "이미 내보내는 중입니다. 잠시 기다리세요.",
+      export_failed: "내보내기 실패",
+      export_not_ready: "내보낸 파일이 아직 준비되지 않았습니다",
+      login_wrong: "비밀번호가 틀렸습니다. 다시 시도하세요.",
+    },
+    status: {
+      loginNeeded: "로그인이 필요합니다",
+      network: "네트워크 오류: {err}",
+      previewFailed: "미리보기 실패",
+      opening: "여는 중…",
+      openFailed: "파일을 열 수 없습니다",
+      opened: "열림: {name}",
+      deletedRect: "선택한 모자이크 상자를 삭제했습니다",
+      selectRectFirst: "먼저 페이지에서 모자이크 상자를 선택하세요",
+      noRectsPage: "이 페이지에는 아직 모자이크 상자가 없습니다",
+      onePageOnly: "이 문서는 한 페이지뿐입니다",
+      applyAllTitle: "모든 페이지에 적용",
+      applyAllConfirm: "이 페이지의 상자 {count}개를 전체 {pages}페이지에 적용할까요? 다른 페이지의 기존 상자는 교체됩니다.",
+      appliedAll: "이 페이지의 상자를 전체 {pages}페이지에 적용했습니다",
+      unlockTitle: "PDF 암호화됨",
+      unlockHint: "열기 비밀번호를 입력하세요:",
+      unlockWrong: "비밀번호가 틀렸습니다. 다시 입력하세요(남은 시도 {left}회):",
+      unlockCancelled: "암호화된 PDF 열기를 취소했습니다",
+      unlocked: "복호화하여 열었습니다: {name}",
+      wrongPassword: "비밀번호가 틀렸습니다",
+      presetApplied: "워터마크 프리셋 적용: {name}",
+      presetSaveTitle: "워터마크 프리셋 저장",
+      presetName: "프리셋 이름:",
+      presetDefault: "내 프리셋",
+      presetSaved: "워터마크 프리셋 저장됨: {name}",
+      selectPreset: "워터마크 프리셋을 선택하세요",
+      presetDeleteTitle: "프리셋 삭제",
+      presetDeleteConfirm: "워터마크 프리셋 \"{name}\"을(를) 삭제할까요?",
+      presetDeleted: "워터마크 프리셋 삭제됨: {name}",
+      openFirst: "먼저 PDF를 여세요",
+      needPattern: "마스킹할 키워드 또는 정규식을 입력하세요",
+      searching: "검색 중…",
+      searchFailed: "검색 실패",
+      noMatches: "자동 마스킹: 일치하는 텍스트가 없습니다",
+      redactDone: "자동 마스킹: {count}곳({pages}페이지), 잘못된 상자는 클릭해 삭제하세요",
+      estimating: "전체 파일의 예상 크기를 계산 중…",
+      estimateLine: "전체 예상 {size} (원본 {orig}, {sign}{pct}%)",
+      estimatePlain: "전체 예상 {size}",
+      noImages: "내장 이미지가 없어 세 수준의 결과가 비슷합니다. 이미지가 있는 PDF는 차이가 큽니다.",
+      estimateFailed: "예상 크기 계산 실패",
+      estimateFailedErr: "예상 크기 계산 실패: {err}",
+      compressing: "전체 파일을 압축하는 중…",
+      compressFailed: "압축 실패",
+      compressed: "압축 완료{encrypted}: {before} → {after}",
+      encryptTag: " (AES-256 암호화)",
+      exportFailed: "내보내기 실패",
+      exportFailedErr: "내보내기 실패: {err}",
+      exportLost: "내보내기 상태를 잃었습니다. 다시 시도하세요",
+      exportProgress: "{done} / {total}페이지 내보내는 중…",
+      exporting: "내보내는 중…",
+      downloadFailed: "내보낸 파일을 다운로드할 수 없습니다",
+      exported: "내보냄{encrypted}: {name}",
+      dropInvalid: "PDF 파일을 놓아주세요(이미지는 워터마크로 설정됩니다)",
+      imageSet: "워터마크 이미지 설정됨: {name}",
+      imageFailed: "워터마크 이미지를 설정할 수 없습니다",
+      imageCleared: "워터마크 이미지를 지웠습니다",
+    },
+    compressedSuffix: "_압축.pdf",
+    exportedSuffix: "_처리됨.pdf",
+  },
+
+  ja: {
+    tagline: "LOCAL FIRST  //  ローカル処理 · アップロードなし",
+    open: "PDF を開く", export: "PDF を書き出す", prev: "前のページ", next: "次のページ",
+    noFile: "ファイル未選択", quality: "書き出し品質", page: "{page} / {pages} ページ",
+    placeholder: "クリックして PDF を選択、またはファイルをドロップ",
+    wmTitle: "01 // 透かし", wmTextMode: "テキスト", wmImageMode: "画像",
+    wmTextLabel: "テキスト", wmTextPlaceholder: "透かし文字を入力",
+    wmFont: "フォント", fontSans: "ゴシック", fontSerif: "明朝", fontBold: "極太",
+    wmSize: "サイズ", wmAngle: "角度", wmOpacity: "不透明度", wmColor: "色",
+    wmTile: "透かしを並べる", wmTileSpace: "間隔",
+    wmTileSpaceTitle: "0% = 最も密、200% = 最も疎",
+    wmPosition: "位置", posCenter: "中央", posTL: "左上", posTR: "右上",
+    posBL: "左下", posBR: "右下",
+    wmPreset: "プリセット", none: "（なし）", save: "保存", del: "削除",
+    wmImage: "画像", notSelected: "未選択", choose: "選択…", clear: "クリア",
+    imgWidth: "画像幅",
+    mosaicTitle: "02 // モザイク", strength: "強さ",
+    mosaicHint: "ページ上をドラッグして範囲を選択します。枠をクリックすると選択・移動でき、Delete で削除します。",
+    undo: "選択を戻す", clearPage: "このページをクリア", clearAll: "すべてクリア",
+    delSel: "選択範囲を削除", applyAll: "全ページに適用",
+    redactTitle: "03 // 自動マスキング", redactPreset: "プリセット",
+    phone: "携帯（中国）", idNumber: "身分証（中国）", email: "メール",
+    custom: "カスタム", pattern: "パターン", regex: "正規表現",
+    redactRun: "検索してマスク",
+    redactHint: "全ページから一致する文字を検索してマスクします。誤った枠はクリックして削除できます。",
+    compressTitle: "04 // 圧縮", level: "レベル",
+    lossless: "可逆（整理のみ）", balanced: "バランス（画像を縮小）",
+    strong: "強力（さらに小さい）", compressIdle: "PDF を開くと推定サイズを表示します",
+    compressRun: "圧縮してダウンロード",
+    encTitle: "05 // 出力の暗号化", encToggle: "書き出し・圧縮時に暗号化（AES-256）",
+    password: "パスワード", confirm: "確認",
+    encHint: "パスワードはメモリ内だけに保持され、ディスクには書き込みません。忘れると復元できません。",
+    exportTitle: "06 // 書き出し", exportRun: "PDF を書き出す",
+    exportHint: "モザイクと透かしはページに書き込まれ、マスク部分はラスタライズされるため復元できません。",
+    ready: "準備完了", footerLocal: "ローカル処理 · アップロードなし",
+    dropHint: "ドロップで PDF を開きます（画像は透かしに設定）",
+    modalTitle: "値を入力", cancel: "キャンセル", ok: "OK",
+    alertEncryptEmpty: "暗号化が有効ですが、パスワードが空です。",
+    alertEncryptMismatch: "2 つのパスワードが一致しません。",
+    importNotPdf: "PDF ファイルのみ読み込めます。他の形式は PDF に変換してからお試しください。画像は画像透かしとして使用できます。",
+    savedAs: "保存しました：{name}",
+    downloaded: "ダウンロードを開始しました：{name}",
+    saveCancelled: "保存をキャンセルしました",
+    saveFailed: "保存に失敗しました：{err}",
+    toastClose: "通知を閉じる",
+    aboutTitle: "页隐 PDF について",
+    aboutIntro: "页隐 PDF はローカル優先の PDF プライバシーツールです。モザイク、自動マスキング、テキスト・画像の透かし、圧縮、AES-256 暗号化書き出しを提供します。処理はすべてお使いの PC または NAS 上で行われ、ファイルはアップロードされません。",
+    aboutLicense: "ライセンス：AGPL-3.0 · コアエンジン PyMuPDF",
+    aboutSponsor: "作者を支援",
+    aboutSponsorNote: "支援は任意で、継続的な開発に使われます。表示されている QR コードのみを使用し、作者が Max-Zzz であることを確認してください。",
+    sponsorWechat: "WeChat Pay", sponsorAlipay: "Alipay", sponsorAfdian: "Afdian",
+    sponsorMore: "Afdian で支援",
+    qrHint: "QR コードをクリックすると拡大表示します",
+    close: "閉じる",
+    themeLight: "ライトテーマに切り替え", themeDark: "ダークテーマに切り替え",
+    aboutBtn: "このアプリについて",
+    zoomOut: "縮小", zoomIn: "拡大", fitPage: "ページ全体", fitWidth: "幅に合わせる",
+    srv: {
+      need_login: "パスワードが必要です",
+      too_large: "ファイルが大きすぎます（上限 256MB）",
+      session_expired: "セッションが切れました。PDF を再度アップロードしてください。",
+      locked: "この PDF は暗号化されています。先にパスワードを入力してください。",
+      need_password: "この PDF は暗号化されています。先にパスワードを入力してください。",
+      no_file: "ファイルを受信できませんでした",
+      cannot_parse: "この PDF を解析できません",
+      no_pages: "この PDF にはページがありません",
+      too_many_pages: "ページ数が多すぎます（上限 {limit} ページ）",
+      not_encrypted: "このファイルにパスワードは不要です",
+      wrong_password: "パスワードが違います",
+      cannot_decrypt: "この PDF を復号できません",
+      decrypt_check: "復号後の内容が検証に通らず、安全に開けません",
+      bad_page: "ページ番号が無効です",
+      preview_failed: "プレビューの生成に失敗しました",
+      empty_pattern: "マスクするキーワードまたは正規表現を入力してください",
+      search_failed: "検索に失敗しました",
+      no_image: "画像を受信できませんでした",
+      bad_image: "この画像を解析できません",
+      estimate_failed: "サイズ推定に失敗しました",
+      encrypt_empty: "暗号化が有効ですが、パスワードが空です",
+      compress_failed: "圧縮に失敗しました",
+      export_busy: "すでに書き出し中です。しばらくお待ちください。",
+      export_failed: "書き出しに失敗しました",
+      export_not_ready: "書き出したファイルはまだ準備できていません",
+      login_wrong: "パスワードが違います。もう一度お試しください。",
+    },
+    status: {
+      loginNeeded: "ログインが必要です",
+      network: "ネットワークエラー：{err}",
+      previewFailed: "プレビューに失敗しました",
+      opening: "開いています…",
+      openFailed: "ファイルを開けませんでした",
+      opened: "開きました：{name}",
+      deletedRect: "選択したモザイク枠を削除しました",
+      selectRectFirst: "先にページ上のモザイク枠を選択してください",
+      noRectsPage: "このページにはまだモザイク枠がありません",
+      onePageOnly: "この文書は 1 ページだけです",
+      applyAllTitle: "すべてのページに適用",
+      applyAllConfirm: "このページの {count} 個の枠を全 {pages} ページに適用しますか？他のページの既存の枠は置き換わります。",
+      appliedAll: "このページの枠を全 {pages} ページに適用しました",
+      unlockTitle: "PDF は暗号化されています",
+      unlockHint: "開くためのパスワードを入力：",
+      unlockWrong: "パスワードが違います。再入力してください（残り {left} 回）：",
+      unlockCancelled: "暗号化 PDF を開くのをキャンセルしました",
+      unlocked: "復号して開きました：{name}",
+      wrongPassword: "パスワードが違います",
+      presetApplied: "透かしプリセットを適用：{name}",
+      presetSaveTitle: "透かしプリセットを保存",
+      presetName: "プリセット名：",
+      presetDefault: "マイプリセット",
+      presetSaved: "透かしプリセットを保存しました：{name}",
+      selectPreset: "透かしプリセットを選択してください",
+      presetDeleteTitle: "プリセットを削除",
+      presetDeleteConfirm: "透かしプリセット「{name}」を削除しますか？",
+      presetDeleted: "透かしプリセットを削除しました：{name}",
+      openFirst: "先に PDF を開いてください",
+      needPattern: "マスクするキーワードまたは正規表現を入力してください",
+      searching: "検索中…",
+      searchFailed: "検索に失敗しました",
+      noMatches: "自動マスキング：一致する文字がありません",
+      redactDone: "自動マスキング：{count} 件（{pages} ページ）。誤った枠はクリックで削除できます",
+      estimating: "ファイル全体の推定サイズを計算中…",
+      estimateLine: "全体の推定 {size}（元 {orig}、{sign}{pct}%）",
+      estimatePlain: "全体の推定 {size}",
+      noImages: "埋め込み画像がないため、3 つのレベルで結果はほぼ同じです。画像を含む PDF では差が大きくなります。",
+      estimateFailed: "推定に失敗しました",
+      estimateFailedErr: "推定に失敗しました：{err}",
+      compressing: "ファイル全体を圧縮中…",
+      compressFailed: "圧縮に失敗しました",
+      compressed: "圧縮しました{encrypted}：{before} → {after}",
+      encryptTag: "（AES-256 暗号化）",
+      exportFailed: "書き出しに失敗しました",
+      exportFailedErr: "書き出しに失敗しました：{err}",
+      exportLost: "書き出し状態が失われました。再試行してください",
+      exportProgress: "{done} / {total} ページを書き出し中…",
+      exporting: "書き出し中…",
+      downloadFailed: "書き出したファイルをダウンロードできませんでした",
+      exported: "書き出しました{encrypted}：{name}",
+      dropInvalid: "PDF ファイルをドロップしてください（画像は透かしになります）",
+      imageSet: "透かし画像を設定しました：{name}",
+      imageFailed: "透かし画像を設定できませんでした",
+      imageCleared: "透かし画像をクリアしました",
+    },
+    compressedSuffix: "_圧縮.pdf",
+    exportedSuffix: "_処理済み.pdf",
+  },
+};
+
+function pickLang() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved && I18N[saved]) return saved;
+  } catch (_) {}
+  const nav = (navigator.language || "en").toLowerCase();
+  if (nav.startsWith("zh")) return "zh";
+  if (nav.startsWith("fr")) return "fr";
+  if (nav.startsWith("ko")) return "ko";
+  if (nav.startsWith("ja")) return "ja";
+  return "en";
+}
+
+let LANG = "zh";
+let lastStatus = { key: "ready", params: null };
+let lastEstimate = null;
+
+function T(key, params) {
+  const parts = String(key).split(".");
+  let v = I18N[LANG] || I18N.en;
+  for (const p of parts) {
+    v = v == null ? null : v[p];
+    if (v == null) break;
+  }
+  if (v == null) {
+    v = I18N.en;
+    for (const p of parts) {
+      v = v == null ? null : v[p];
+      if (v == null) break;
+    }
+  }
+  if (v == null) return key;
+  if (params) {
+    v = String(v).replace(/\{(\w+)\}/g, (m, k) =>
+      params[k] != null ? params[k] : m);
+  }
+  return v;
+}
+
+function apiError(data, fallbackKey) {
+  if (data && data.code) {
+    const key = "srv." + data.code;
+    const msg = T(key, data);
+    if (msg !== key) return msg;
+  }
+  return (data && data.error) || T(fallbackKey);
+}
+
+function renderStatus() {
+  const st = lastStatus;
+  if (st.raw != null) { els.status.textContent = st.raw; return; }
+  if (st.errorData) {
+    els.status.textContent = apiError(st.errorData, st.fallbackKey);
+    return;
+  }
+  els.status.textContent = T(st.key, st.params);
+}
+
+function status(key, params) {
+  lastStatus = { key, params };
+  renderStatus();
+}
+
+function statusRaw(text) {
+  lastStatus = { raw: text };
+  renderStatus();
+}
+
+function statusError(data, fallbackKey) {
+  lastStatus = { errorData: data || {}, fallbackKey };
+  renderStatus();
+}
+
+let toastTimer = null;
+function hideToast() {
+  $("toast").classList.add("hidden");
+  clearTimeout(toastTimer);
+}
+function showToast(text, kind, ms) {
+  const box = $("toast");
+  $("toastText").textContent = text;
+  box.classList.remove("toast-error");
+  if (kind === "error") box.classList.add("toast-error");
+  box.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, ms || (kind === "error" ? 7000 : 4500));
+}
+$("toastClose").onclick = hideToast;
+
+function warn(text) {
+  statusRaw(text);
+  showToast(text, "error");
+}
+
+function askConfirm(title, hint) {
+  return new Promise((resolve) => {
+    $("confirmTitle").textContent = title;
+    $("confirmHint").textContent = hint;
+    const box = $("confirmModal");
+    box.classList.remove("hidden");
+    setTimeout(() => $("confirmOk").focus(), 30);
+    const onKey = (ev) => {
+      if (ev.key === "Escape") finish(false);
+      if (ev.key === "Enter") finish(true);
+    };
+    let done = false;
+    const finish = (v) => {
+      if (done) return;
+      done = true;
+      box.classList.add("hidden");
+      $("confirmOk").onclick = null;
+      $("confirmCancel").onclick = null;
+      document.removeEventListener("keydown", onKey);
+      resolve(v);
+    };
+    $("confirmOk").onclick = () => finish(true);
+    $("confirmCancel").onclick = () => finish(false);
+    document.addEventListener("keydown", onKey);
+  });
+}
+
+async function pickSaveHandle(name) {
+  if (!window.showSaveFilePicker) return { supported: false };
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: name,
+      types: [{ description: "PDF", accept: { "application/pdf": [".pdf"] } }],
+    });
+    return { supported: true, handle };
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      return { supported: true, cancelled: true };
+    }
+    return { supported: false };
+  }
+}
+
+async function writeSaveHandle(handle, blob) {
+  const writable = await handle.createWritable();
+  await writable.write(blob);
+  await writable.close();
+}
+
+function updatePageLabel() {
+  els.pageLabel.textContent = S.pages
+    ? T("page", { page: S.page + 1, pages: S.pages })
+    : T("noFile");
+}
+
+function renderEstimate() {
+  if (!lastEstimate) {
+    els.compressInfo.textContent = T("compressIdle");
+    return;
+  }
+  const d = lastEstimate;
+  const orig = +d.orig_size || 0;
+  let line = T("status.estimatePlain", { size: fmtSize(d.size) });
+  if (orig) {
+    const pct = (1 - d.size / orig) * 100;
+    line = T("status.estimateLine", {
+      size: fmtSize(d.size), orig: fmtSize(orig),
+      sign: pct >= 0 ? "-" : "+", pct: Math.abs(pct).toFixed(0),
+    });
+  }
+  if (d.has_images === false) line += "\n" + T("status.noImages");
+  els.compressInfo.textContent = line;
+}
+
+function applyLanguage(lang, persist) {
+  if (!I18N[lang]) lang = "en";
+  LANG = lang;
+  if (persist) {
+    try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
+  }
+  const sel = $("lang");
+  if (sel) sel.value = lang;
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = T(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.placeholder = T(el.dataset.i18nPlaceholder);
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.title = T(el.dataset.i18nTitle);
+    if (el.tagName === "BUTTON") el.setAttribute("aria-label", el.title);
+  });
+  if (els.wmImgName && els.wmImgName.dataset.empty === "1") {
+    els.wmImgName.textContent = T("notSelected");
+  }
+  updateRangeLabels();
+  updatePageLabel();
+  refreshWmPresetOptions(els.wmPreset ? els.wmPreset.value : "");
+  syncMode();
+  renderStatus();
+  renderEstimate();
+  updateThemeButton();
+}
+
+
+const els = {
+  file: $("fileInput"), pageImg: $("pageImg"), wrap: $("pageWrap"),
+  placeholder: $("placeholder"), overlay: $("overlay"), rubber: $("rubber"),
+  pageLabel: $("pageLabel"), status: $("status"), dpi: $("dpi"),
+  wmText: $("wmText"), wmSize: $("wmSize"), wmSizeVal: $("wmSizeVal"),
+  wmFont: $("wmFont"),
+  wmAngle: $("wmAngle"), wmAngleVal: $("wmAngleVal"),
+  wmOpacity: $("wmOpacity"), wmOpacityVal: $("wmOpacityVal"),
+  wmColor: $("wmColor"), wmTile: $("wmTile"), wmPosition: $("wmPosition"),
+  wmTileSpace: $("wmTileSpace"), wmTileSpaceVal: $("wmTileSpaceVal"),
+  wmPreset: $("wmPreset"),
+  wmImgName: $("wmImgName"), wmImgInput: $("wmImgInput"),
+  wmImgScale: $("wmImgScale"), wmImgScaleVal: $("wmImgScaleVal"),
+  strength: $("strength"), strengthVal: $("strengthVal"),
+  modal: $("modal"), modalInput: $("modalInput"),
+  modalTitle: $("modalTitle"), modalHint: $("modalHint"),
+  dropMask: $("dropMask"),
+  compressLevel: $("compressLevel"), compressInfo: $("compressInfo"),
+  compressThumb: $("compressThumb"),
+  encryptOn: $("encryptOn"), encryptPw: $("encryptPw"), encryptPw2: $("encryptPw2"),
+  redactPreset: $("redactPreset"), redactPattern: $("redactPattern"),
+  redactRegex: $("redactRegex"),
+};
+
+const REDACT_PRESETS = {
+  phone: "(?<!\\d)1[3-9]\\d{9}(?!\\d)",
+  id: "(?<!\\d)\\d{17}[\\dXx](?!\\d)",
+  email: "[\\w.+-]+@[\\w-]+\\.[\\w.]+",
+};
+
+function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+function fmtSize(n) {
+  n = +n || 0;
+  if (n < 1024 * 1024) return (n / 1024).toFixed(0) + " KB";
+  return (n / 1024 / 1024).toFixed(1) + " MB";
+}
+
+async function apiFetch(url, opts) {
+  const res = await fetch(url, opts);
+  if (res.status === 401) {
+    const data = await res.clone().json().catch(() => ({}));
+    if (data.need_login) {
+      location.href = "/login";
+      throw new Error(T("status.loginNeeded"));
+    }
+  }
+  return res;
+}
+
+function downloadBlob(blob, fallbackName) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fallbackName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+function wmPayload() {
+  return {
+    mode: document.querySelector('input[name="wmMode"]:checked').value,
+    text: els.wmText.value,
+    font: els.wmFont.value,
+    size_pct: +els.wmSize.value,
+    angle: +els.wmAngle.value,
+    opacity: +els.wmOpacity.value,
+    color: els.wmColor.value,
+    tile: els.wmTile.checked,
+    tile_spacing: +els.wmTileSpace.value,
+    position: els.wmPosition.value,
+    img_scale: +els.wmImgScale.value,
+  };
+}
+
+function encryptionPayload() {
+  if (!els.encryptOn.checked) return { enabled: false, password: "" };
+  const pw = els.encryptPw.value;
+  const pw2 = els.encryptPw2.value;
+  if (!pw) { warn(T("alertEncryptEmpty")); return false; }
+  if (pw !== pw2) { warn(T("alertEncryptMismatch")); return false; }
+  return { enabled: true, password: pw };
+}
+
+let previewSeq = 0, previewTimer = null;
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(refreshPreview, 180);
+}
+
+async function refreshPreview() {
+  if (!S.sid) return;
+  const seq = ++previewSeq;
+  const body = {
+    sid: S.sid, page: S.page,
+    rects: S.rects[S.page] || [],
+    strength: +els.strength.value,
+    wm: wmPayload(),
+  };
+  try {
+    const res = await apiFetch("/api/preview", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (seq !== previewSeq) return;
+    if (!res.ok) {
+      const e = await res.json().catch(() => ({}));
+      statusError(e, "status.previewFailed");
+      return;
+    }
+    const pw = parseFloat(res.headers.get("X-Page-Width-Pt") || "0");
+    const ph = parseFloat(res.headers.get("X-Page-Height-Pt") || "0");
+    if (pw > 0 && ph > 0) S.pagePt = { w: pw, h: ph };
+    const blob = await res.blob();
+    if (seq !== previewSeq) return;
+    const url = URL.createObjectURL(blob);
+    const old = els.pageImg.src;
+    els.pageImg.onload = () => {
+      if (old && old.startsWith("blob:")) URL.revokeObjectURL(old);
+      applyView();
+      drawOutlines();
+    };
+    els.pageImg.src = url;
+    els.wrap.classList.add("visible");
+    els.placeholder.style.display = "none";
+  } catch (e) {
+    status("status.network", { err: e });
+  }
+}
+
+function drawOutlines() {
+  els.overlay.querySelectorAll(".rect-outline").forEach((n) => n.remove());
+  (S.rects[S.page] || []).forEach((r, i) => {
+    const d = document.createElement("div");
+    d.className = "rect-outline" + (i === S.sel ? " sel" : "");
+    d.style.left = (r[0] * 100) + "%";
+    d.style.top = (r[1] * 100) + "%";
+    d.style.width = ((r[2] - r[0]) * 100) + "%";
+    d.style.height = ((r[3] - r[1]) * 100) + "%";
+    els.overlay.appendChild(d);
+  });
+}
+
+const ZOOM_STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1,
+                    1.25, 1.5, 1.75, 2, 2.5, 3];
+
+function basePageSize() {
+  if (S.pagePt.w > 0 && S.pagePt.h > 0) {
+    return { w: S.pagePt.w * 96 / 72, h: S.pagePt.h * 96 / 72 };
+  }
+  return { w: els.pageImg.naturalWidth || 1, h: els.pageImg.naturalHeight || 1 };
+}
+
+function stageAvail() {
+  const stage = $("stage");
+  const cs = getComputedStyle(stage);
+  return {
+    w: stage.clientWidth -
+      parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4,
+    h: stage.clientHeight -
+      parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4,
+  };
+}
+
+function applyView() {
+  if (!S.sid) return;
+  const img = els.pageImg;
+  const base = basePageSize();
+  if (!base.w || !base.h) return;
+  const avail = stageAvail();
+  if (avail.w < 40 || avail.h < 40) return;
+  let scale;
+  if (S.view === "fit") scale = Math.min(avail.w / base.w, avail.h / base.h);
+  else if (S.view === "width") scale = avail.w / base.w;
+  else scale = S.zoom;
+  const w = Math.max(1, Math.floor(base.w * scale));
+  const h = Math.max(1, Math.floor(base.h * scale));
+  img.style.maxWidth = "none";
+  img.style.maxHeight = "none";
+  img.style.width = w + "px";
+  img.style.height = h + "px";
+  $("zoomLabel").textContent = Math.round((w / base.w) * 100) + "%";
+  $("zoomFit").classList.toggle("is-active", S.view === "fit");
+  $("zoomWidth").classList.toggle("is-active", S.view === "width");
+}
+
+function currentScale() {
+  const base = basePageSize();
+  const w = els.pageImg.getBoundingClientRect().width;
+  return base.w ? w / base.w : 1;
+}
+
+function setView(mode) {
+  S.view = mode;
+  applyView();
+}
+
+function zoomStep(dir) {
+  if (!S.sid) return;
+  const cur = currentScale();
+  let scale = cur;
+  if (dir > 0) {
+    const target = cur * 1.08;
+    scale = ZOOM_STEPS.find((s) => s >= target) || cur * 1.25;
+  } else {
+    const target = cur / 1.08;
+    for (let i = ZOOM_STEPS.length - 1; i >= 0; i--) {
+      if (ZOOM_STEPS[i] <= target) { scale = ZOOM_STEPS[i]; break; }
+    }
+    if (scale === cur) scale = cur / 1.25;
+  }
+  S.view = "manual";
+  S.zoom = scale;
+  applyView();
+}
+
+$("zoomOut").onclick = () => zoomStep(-1);
+$("zoomIn").onclick = () => zoomStep(1);
+$("zoomFit").onclick = () => setView("fit");
+$("zoomWidth").onclick = () => setView("width");
+
+function resetViewState() {
+  S.view = "fit";
+  S.zoom = 1;
+  S.pagePt = { w: 0, h: 0 };
+  $("zoomLabel").textContent = "—";
+  $("zoomFit").classList.add("is-active");
+  $("zoomWidth").classList.remove("is-active");
+}
+
+if (window.ResizeObserver) {
+  new ResizeObserver(() => applyView()).observe($("stage"));
+}
+window.addEventListener("resize", applyView);
+
+function normPoint(e) {
+  const rect = els.overlay.getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+  const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+  return [x, y];
+}
+
+function hitRect(nx, ny) {
+  const arr = S.rects[S.page] || [];
+  for (let i = arr.length - 1; i >= 0; i--) {
+    const r = arr[i];
+    if (nx >= r[0] - 0.004 && nx <= r[2] + 0.004 &&
+        ny >= r[1] - 0.004 && ny <= r[3] + 0.004) return i;
+  }
+  return null;
+}
+
+let drag = null;
+els.overlay.addEventListener("pointerdown", async (e) => {
+  if (!S.sid) return;
+  e.preventDefault();
+  const [nx, ny] = normPoint(e);
+  const hit = hitRect(nx, ny);
+  try { els.overlay.setPointerCapture(e.pointerId); } catch (_) {}
+  if (hit !== null) {
+    S.sel = hit;
+    drag = { mode: "move", index: hit, start: [nx, ny],
+             orig: (S.rects[S.page][hit] || []).slice() };
+    els.overlay.style.cursor = "move";
+    drawOutlines();
+    return;
+  }
+  S.sel = null;
+  drag = { mode: "new", start: [nx, ny] };
+  drawOutlines();
+  els.rubber.classList.add("on");
+  els.rubber.style.left = (nx * 100) + "%";
+  els.rubber.style.top = (ny * 100) + "%";
+  els.rubber.style.width = "0";
+  els.rubber.style.height = "0";
+});
+
+els.overlay.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const [x, y] = normPoint(e);
+  if (drag.mode === "move") {
+    const arr = S.rects[S.page];
+    if (!arr || !arr[drag.index]) return;
+    const [x0, y0, x1, y1] = drag.orig;
+    const w = x1 - x0, h = y1 - y0;
+    const nx0 = Math.min(Math.max(0, x0 + (x - drag.start[0])), 1 - w);
+    const ny0 = Math.min(Math.max(0, y0 + (y - drag.start[1])), 1 - h);
+    arr[drag.index] = [nx0, ny0, nx0 + w, ny0 + h];
+    drawOutlines();
+    return;
+  }
+  const [x0, y0] = drag.start;
+  els.rubber.style.left = (Math.min(x0, x) * 100) + "%";
+  els.rubber.style.top = (Math.min(y0, y) * 100) + "%";
+  els.rubber.style.width = (Math.abs(x - x0) * 100) + "%";
+  els.rubber.style.height = (Math.abs(y - y0) * 100) + "%";
+});
+
+els.overlay.addEventListener("pointerup", (e) => {
+  if (!drag) return;
+  const mode = drag.mode;
+  const [x, y] = normPoint(e);
+  els.rubber.classList.remove("on");
+  els.overlay.style.cursor = "crosshair";
+  if (mode === "move") {
+    drag = null;
+    refreshPreview();
+    return;
+  }
+  const [x0, y0] = drag.start;
+  drag = null;
+  if (Math.abs(x - x0) < 0.004 || Math.abs(y - y0) < 0.004) {
+    drawOutlines();
+    return;
+  }
+  const arr = (S.rects[S.page] = S.rects[S.page] || []);
+  arr.push([Math.min(x0, x), Math.min(y0, y), Math.max(x0, x), Math.max(y0, y)]);
+  S.sel = arr.length - 1;
+  drawOutlines();
+  refreshPreview();
+});
+
+els.overlay.addEventListener("pointercancel", () => {
+  drag = null;
+  els.rubber.classList.remove("on");
+  els.overlay.style.cursor = "crosshair";
+});
+
+document.addEventListener("keydown", (e) => {
+  if (!els.modal.classList.contains("hidden")) return;
+  if (!$("confirmModal").classList.contains("hidden")) return;
+  const t = document.activeElement;
+  const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
+                       t.tagName === "SELECT" || t.isContentEditable);
+  if (e.ctrlKey && e.key.toLowerCase() === "o") {
+    e.preventDefault();
+    els.file.click();
+    return;
+  }
+  if (e.ctrlKey && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    $("btnExport").click();
+    return;
+  }
+  if (!typing && !e.ctrlKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    if (!S.sid) return;
+    e.preventDefault();
+    go(e.key === "ArrowLeft" ? -1 : 1);
+    return;
+  }
+  if (e.key !== "Delete") return;
+  if (typing) return;
+  if (!S.sid || S.sel === null) return;
+  const arr = S.rects[S.page] || [];
+  if (S.sel < 0 || S.sel >= arr.length) return;
+  arr.splice(S.sel, 1);
+  if (!arr.length) delete S.rects[S.page];
+  S.sel = null;
+  drawOutlines();
+  refreshPreview();
+  status("status.deletedRect");
+});
+
+$("btnDelRect").onclick = () => {
+  if (S.sel === null) { status("status.selectRectFirst"); return; }
+  const arr = S.rects[S.page] || [];
+  if (S.sel < 0 || S.sel >= arr.length) return;
+  arr.splice(S.sel, 1);
+  if (!arr.length) delete S.rects[S.page];
+  S.sel = null;
+  drawOutlines();
+  refreshPreview();
+  status("status.deletedRect");
+};
+
+$("btnApplyAll").onclick = async () => {
+  if (!S.sid) return;
+  const arr = S.rects[S.page] || [];
+  if (!arr.length) { status("status.noRectsPage"); return; }
+  if (S.pages <= 1) { status("status.onePageOnly"); return; }
+  if (!await askConfirm(T("status.applyAllTitle", { pages: S.pages }),
+        T("status.applyAllConfirm", { count: arr.length, pages: S.pages }))) return;
+  for (let i = 0; i < S.pages; i++) S.rects[i] = arr.map((r) => r.slice());
+  S.sel = null;
+  refreshPreview();
+  status("status.appliedAll", { pages: S.pages });
+};
+
+function askText(title, hint, initial, opts) {
+  return new Promise((resolve) => {
+    els.modalTitle.textContent = title;
+    els.modalHint.textContent = hint;
+    els.modalInput.type = (opts && opts.password) ? "password" : "text";
+    els.modalInput.value = initial || "";
+    els.modal.classList.remove("hidden");
+    setTimeout(() => { els.modalInput.focus(); els.modalInput.select(); }, 30);
+    const finish = (v) => {
+      els.modal.classList.add("hidden");
+      els.modalInput.type = "text";
+      $("modalOk").onclick = null;
+      $("modalCancel").onclick = null;
+      els.modalInput.onkeydown = null;
+      resolve(v);
+    };
+    $("modalOk").onclick = () => finish(els.modalInput.value);
+    $("modalCancel").onclick = () => finish(null);
+    els.modalInput.onkeydown = (ev) => {
+      if (ev.key === "Enter") finish(els.modalInput.value);
+      if (ev.key === "Escape") finish(null);
+    };
+  });
+}
+
+async function unlockWithPrompt(sid, name) {
+  S.sid = sid;
+  S.name = name || "document";
+  S.pages = 0;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const hint = attempt === 0
+      ? T("status.unlockHint")
+      : T("status.unlockWrong", { left: 3 - attempt });
+    const pwd = await askText(T("status.unlockTitle"), hint, "", { password: true });
+    if (pwd === null) { status("status.unlockCancelled"); return false; }
+    const res = await apiFetch("/api/unlock", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sid, password: pwd }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (res.ok) {
+      S.pages = d.pages;
+      S.page = 0;
+      S.rects = {};
+      S.sel = null;
+      updatePageLabel();
+      els.encryptOn.checked = true;
+      els.encryptPw.value = pwd;
+      els.encryptPw2.value = pwd;
+      resetViewState();
+      status("status.unlocked", { name: S.name });
+      showToast(T("status.unlocked", { name: S.name }), "ok");
+      await refreshPreview();
+      scheduleEstimate();
+      return true;
+    }
+    statusError(d, "status.wrongPassword");
+    showToast(apiError(d, "status.wrongPassword"), "error");
+  }
+  return false;
+}
+
+async function openPdfFile(f) {
+  const fname = (f && f.name) || "";
+  const isPdf = f && (f.type === "application/pdf" || /\.pdf$/i.test(fname));
+  if (!isPdf) {
+    warn(T("importNotPdf"));
+    return;
+  }
+  status("status.opening");
+  const fd = new FormData();
+  fd.append("file", f);
+  try {
+    const res = await apiFetch("/api/open", { method: "POST", body: fd });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      statusError(data, "status.openFailed");
+      showToast(apiError(data, "status.openFailed"), "error");
+      return;
+    }
+    S.sid = data.sid;
+    S.name = data.name || "document";
+    if (data.need_password) {
+      await unlockWithPrompt(data.sid, data.name);
+      return;
+    }
+    S.pages = data.pages; S.page = 0;
+    S.rects = {}; S.sel = null;
+    els.wmImgName.textContent = T("notSelected");
+    els.wmImgName.dataset.empty = "1";
+    els.encryptOn.checked = false;
+    els.encryptPw.value = "";
+    els.encryptPw2.value = "";
+    resetViewState();
+    updatePageLabel();
+    syncMode();
+    status("status.opened", { name: f.name });
+    showToast(T("status.opened", { name: f.name }), "ok");
+    refreshPreview();
+    scheduleEstimate();
+  } catch (err) {
+    warn(T("status.network", { err }));
+  }
+}
+
+$("btnOpen").onclick = () => els.file.click();
+els.placeholder.onclick = () => els.file.click();
+els.file.onchange = () => {
+  const f = els.file.files[0];
+  if (f) openPdfFile(f);
+  els.file.value = "";
+};
+
+$("btnWmImg").onclick = () => els.wmImgInput.click();
+els.wmImgInput.onchange = () => {
+  const f = els.wmImgInput.files[0];
+  if (f) uploadWmImage(f);
+  els.wmImgInput.value = "";
+};
+
+async function uploadWmImage(f) {
+  if (!S.sid) { status("status.openFirst"); return; }
+  const fd = new FormData();
+  fd.append("sid", S.sid);
+  fd.append("file", f);
+  try {
+    const res = await apiFetch("/api/wm-image", { method: "POST", body: fd });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { statusError(d, "status.imageFailed"); return; }
+    document.querySelector('input[name="wmMode"][value="image"]').checked = true;
+    els.wmImgName.textContent = f.name;
+    els.wmImgName.dataset.empty = "0";
+    syncMode();
+    status("status.imageSet", { name: f.name });
+    schedulePreview();
+  } catch (err) {
+    status("status.network", { err });
+  }
+}
+
+$("btnWmImgClear").onclick = async () => {
+  if (!S.sid) { status("status.openFirst"); return; }
+  try {
+    await apiFetch("/api/wm-image/" + encodeURIComponent(S.sid), { method: "DELETE" });
+  } catch (_) {}
+  els.wmImgName.textContent = T("notSelected");
+  els.wmImgName.dataset.empty = "1";
+  syncMode();
+  status("status.imageCleared");
+  schedulePreview();
+};
+
+function go(d) {
+  if (!S.sid || !S.pages) return;
+  S.page = Math.min(S.pages - 1, Math.max(0, S.page + d));
+  S.sel = null;
+  updatePageLabel();
+  refreshPreview();
+  scheduleEstimate();
+}
+$("btnPrev").onclick = () => go(-1);
+$("btnNext").onclick = () => go(1);
+
+$("btnUndoRect").onclick = () => {
+  const arr = S.rects[S.page];
+  if (arr && arr.length) {
+    arr.pop();
+    if (!arr.length) delete S.rects[S.page];
+    S.sel = null;
+    drawOutlines();
+    refreshPreview();
+  }
+};
+$("btnClearPage").onclick = () => {
+  if (S.sid) { delete S.rects[S.page]; S.sel = null; drawOutlines(); refreshPreview(); }
+};
+$("btnClearAll").onclick = () => {
+  if (S.sid) { S.rects = {}; S.sel = null; drawOutlines(); refreshPreview(); }
+};
+
+// ---------- watermark presets ----------
+const WM_PRESET_KEY = "pdfmosaic_wm_presets_v1";
+let wmPresets = (() => {
+  try { return JSON.parse(localStorage.getItem(WM_PRESET_KEY) || "{}") || {}; }
+  catch (_) { return {}; }
+})();
+
+function refreshWmPresetOptions(selected) {
+  const names = Object.keys(wmPresets);
+  els.wmPreset.innerHTML = '<option value="">' + T("none") + '</option>';
+  for (const name of names) {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    els.wmPreset.appendChild(opt);
+  }
+  els.wmPreset.value = selected && wmPresets[selected] ? selected : "";
+}
+refreshWmPresetOptions();
+
+els.wmPreset.onchange = () => {
+  const p = wmPresets[els.wmPreset.value];
+  if (!p) return;
+  const mode = p.mode === "image" ? "image" : "text";
+  document.querySelector('input[name="wmMode"][value="' + mode + '"]').checked = true;
+  els.wmText.value = p.text != null ? p.text : "";
+  els.wmFont.value = p.font || "sans";
+  els.wmSize.value = p.size_pct != null ? p.size_pct : 12;
+  els.wmAngle.value = p.angle != null ? p.angle : 30;
+  els.wmOpacity.value = p.opacity != null ? p.opacity : 30;
+  if (/^#[0-9a-f]{6}$/i.test(p.color || "")) els.wmColor.value = p.color;
+  els.wmTile.checked = !!p.tile;
+  els.wmTileSpace.value = p.tile_spacing != null ? p.tile_spacing : 50;
+  if (p.position) els.wmPosition.value = p.position;
+  els.wmImgScale.value = p.img_scale != null ? p.img_scale : 40;
+  updateRangeLabels();
+  syncMode();
+  schedulePreview();
+  status("status.presetApplied", { name: els.wmPreset.value });
+};
+
+$("btnPresetSave").onclick = async () => {
+  const name = await askText(T("status.presetSaveTitle"), T("status.presetName"),
+                             els.wmPreset.value || T("status.presetDefault"));
+  if (!name) return;
+  wmPresets[name] = wmPayload();
+  try { localStorage.setItem(WM_PRESET_KEY, JSON.stringify(wmPresets)); } catch (_) {}
+  refreshWmPresetOptions(name);
+  status("status.presetSaved", { name });
+};
+
+$("btnPresetDelete").onclick = async () => {
+  const name = els.wmPreset.value;
+  if (!name || !wmPresets[name]) { status("status.selectPreset"); return; }
+  if (!await askConfirm(T("status.presetDeleteTitle"),
+        T("status.presetDeleteConfirm", { name }))) return;
+  delete wmPresets[name];
+  try { localStorage.setItem(WM_PRESET_KEY, JSON.stringify(wmPresets)); } catch (_) {}
+  refreshWmPresetOptions();
+  status("status.presetDeleted", { name });
+};
+
+// ---------- auto redact ----------
+els.redactPreset.onchange = () => {
+  const name = els.redactPreset.value;
+  if (REDACT_PRESETS[name]) {
+    els.redactPattern.value = REDACT_PRESETS[name];
+    els.redactRegex.checked = true;
+  }
+};
+
+$("btnRedact").onclick = async () => {
+  if (!S.sid) { status("status.openFirst"); return; }
+  const pattern = els.redactPattern.value.trim();
+  if (!pattern) { status("status.needPattern"); return; }
+  status("status.searching");
+  try {
+    const res = await apiFetch("/api/redact", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sid: S.sid, pattern, regex: els.redactRegex.checked }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { statusError(d, "status.searchFailed"); return; }
+    if (!d.count) { status("status.noMatches"); return; }
+    let added = 0;
+    for (const [key, rects] of Object.entries(d.pages || {})) {
+      const pno = +key;
+      const arr = (S.rects[pno] = S.rects[pno] || []);
+      for (const r of rects) {
+        if (!arr.some((e) => Math.abs(e[0] - r[0]) < 0.002 &&
+                             Math.abs(e[1] - r[1]) < 0.002 &&
+                             Math.abs(e[2] - r[2]) < 0.002 &&
+                             Math.abs(e[3] - r[3]) < 0.002)) {
+          arr.push(r);
+          added++;
+        }
+      }
+    }
+    S.sel = null;
+    drawOutlines();
+    refreshPreview();
+    status("status.redactDone", { count: d.count, pages: Object.keys(d.pages || {}).length });
+  } catch (err) {
+    status("status.network", { err });
+  }
+};
+
+// ---------- compression ----------
+let estimateSeq = 0, estimateTimer = null;
+function scheduleEstimate() {
+  clearTimeout(estimateTimer);
+  estimateTimer = setTimeout(requestEstimate, 250);
+}
+
+async function requestEstimate() {
+  if (!S.sid || !S.pages) return;
+  const seq = ++estimateSeq;
+  lastEstimate = null;
+  els.compressInfo.textContent = T("status.estimating");
+  try {
+    const res = await apiFetch("/api/compress/preview", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sid: S.sid, level: els.compressLevel.value, page: S.page }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (seq !== estimateSeq) return;
+    if (!res.ok) {
+      lastEstimate = null;
+      els.compressInfo.textContent = apiError(d, "status.estimateFailed");
+      return;
+    }
+    lastEstimate = d;
+    renderEstimate();
+    if (d.image) {
+      els.compressThumb.src = d.image;
+      els.compressThumb.classList.remove("hidden");
+    }
+  } catch (err) {
+    if (seq === estimateSeq) {
+      lastEstimate = null;
+      els.compressInfo.textContent = T("status.estimateFailedErr", { err });
+    }
+  }
+}
+els.compressLevel.onchange = scheduleEstimate;
+
+$("btnCompress").onclick = async () => {
+  if (!S.sid) { warn(T("status.openFirst")); return; }
+  const enc = encryptionPayload();
+  if (enc === false) return;
+  const fname = (S.name || "document") + T("compressedSuffix");
+  const pick = await pickSaveHandle(fname);
+  if (pick.cancelled) { status("saveCancelled"); return; }
+  status("status.compressing");
+  try {
+    const res = await apiFetch("/api/compress", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sid: S.sid, level: els.compressLevel.value,
+                             encrypt: enc.enabled, password: enc.password }),
+    });
+    if (!res.ok) {
+      const e = await res.json().catch(() => ({}));
+      statusError(e, "status.compressFailed");
+      showToast(apiError(e, "status.compressFailed"), "error");
+      return;
+    }
+    const blob = await res.blob();
+    const orig = +(res.headers.get("X-Original-Size") || 0);
+    const comp = +(res.headers.get("X-Compressed-Size") || blob.size);
+    if (pick.handle) {
+      try {
+        await writeSaveHandle(pick.handle, blob);
+      } catch (err) {
+        warn(T("saveFailed", { err: (err && err.message) || String(err) }));
+        return;
+      }
+      showToast(T("savedAs", { name: pick.handle.name || fname }), "ok");
+    } else {
+      downloadBlob(blob, fname);
+      showToast(T("downloaded", { name: fname }), "ok");
+    }
+    status("status.compressed", { encrypted: enc.enabled ? T("status.encryptTag") : "", before: fmtSize(orig), after: fmtSize(comp) });
+  } catch (err) {
+    warn(T("status.network", { err }));
+  }
+};
+
+// ---------- export with progress ----------
+async function pollExport() {
+  while (true) {
+    await sleep(600);
+    const res = await apiFetch("/api/export/status", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sid: S.sid }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      statusError(d, "status.exportFailed");
+      showToast(apiError(d, "status.exportFailed"), "error");
+      return null;
+    }
+    if (d.state === "done") return d;
+    if (d.state === "error") {
+      warn(T("status.exportFailedErr", { err: d.error || "" }));
+      return null;
+    }
+    if (d.state === "none") {
+      warn(T("status.exportLost"));
+      return null;
+    }
+    status("status.exportProgress", { done: d.done, total: d.total });
+  }
+}
+
+$("btnExport").onclick = async () => {
+  if (!S.sid) { warn(T("status.openFirst")); return; }
+  const enc = encryptionPayload();
+  if (enc === false) return;
+  const fname = (S.name || "document") + T("exportedSuffix");
+  const pick = await pickSaveHandle(fname);
+  if (pick.cancelled) { status("saveCancelled"); return; }
+  status("status.exporting");
+  try {
+    const body = {
+      sid: S.sid, dpi: +els.dpi.value, strength: +els.strength.value,
+      rects: S.rects, wm: wmPayload(),
+      encrypt: enc.enabled, password: enc.password,
+    };
+    const res = await apiFetch("/api/export", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      statusError(d, "status.exportFailed");
+      showToast(apiError(d, "status.exportFailed"), "error");
+      return;
+    }
+    status("status.exportProgress", { done: 0, total: d.total });
+    const job = await pollExport();
+    if (!job) return;
+    const dres = await apiFetch("/api/export/download", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sid: S.sid }),
+    });
+    if (!dres.ok) {
+      const e = await dres.json().catch(() => ({}));
+      statusError(e, "status.downloadFailed");
+      showToast(apiError(e, "status.downloadFailed"), "error");
+      return;
+    }
+    const blob = await dres.blob();
+    if (pick.handle) {
+      try {
+        await writeSaveHandle(pick.handle, blob);
+      } catch (err) {
+        warn(T("saveFailed", { err: (err && err.message) || String(err) }));
+        return;
+      }
+      showToast(T("savedAs", { name: pick.handle.name || fname }), "ok");
+    } else {
+      downloadBlob(blob, fname);
+      showToast(T("downloaded", { name: fname }), "ok");
+    }
+    status("status.exported", { encrypted: enc.enabled ? T("status.encryptTag") : "", name: fname });
+  } catch (err) {
+    warn(T("status.network", { err }));
+  }
+};
+
+// ---------- misc UI ----------
+function updateRangeLabels() {
+  els.wmSizeVal.textContent = els.wmSize.value + "%";
+  els.wmAngleVal.textContent = els.wmAngle.value + "°";
+  els.wmOpacityVal.textContent = els.wmOpacity.value + "%";
+  els.wmTileSpaceVal.textContent = els.wmTileSpace.value + "%";
+  els.strengthVal.textContent = els.strength.value;
+  els.wmImgScaleVal.textContent = els.wmImgScale.value + "%";
+}
+
+function syncMode() {
+  const isText = document.querySelector('input[name="wmMode"]:checked').value === "text";
+  for (const el of [els.wmText, els.wmFont, els.wmSize, els.wmAngle,
+                    els.wmColor, els.wmTile]) {
+    el.disabled = !isText;
+  }
+  $("btnWmImg").disabled = isText || !S.sid;
+  $("btnWmImgClear").disabled = els.wmImgName.dataset.empty !== "0" || !S.sid;
+  els.wmImgScale.disabled = isText;
+  els.wmTileSpace.disabled = !isText || !els.wmTile.checked;
+  els.wmPosition.disabled = isText && els.wmTile.checked;
+}
+
+function bindRange(input, label, suffix) {
+  input.oninput = () => {
+    if (label) label.textContent = input.value + suffix;
+    schedulePreview();
+  };
+}
+bindRange(els.wmSize, els.wmSizeVal, "%");
+bindRange(els.wmAngle, els.wmAngleVal, "°");
+bindRange(els.wmOpacity, els.wmOpacityVal, "%");
+bindRange(els.wmTileSpace, els.wmTileSpaceVal, "%");
+bindRange(els.strength, els.strengthVal, "");
+bindRange(els.wmImgScale, els.wmImgScaleVal, "%");
+els.wmText.oninput = schedulePreview;
+els.wmFont.onchange = schedulePreview;
+els.wmColor.oninput = schedulePreview;
+els.wmPosition.onchange = schedulePreview;
+els.wmTile.onchange = () => { syncMode(); schedulePreview(); };
+document.querySelectorAll('input[name="wmMode"]').forEach((r) => {
+  r.onchange = () => { syncMode(); schedulePreview(); };
+});
+$("btnExportSide").onclick = () => $("btnExport").click();
+els.pageImg.ondragstart = (e) => e.preventDefault();
+
+let dragDepth = 0;
+function hasFiles(e) {
+  return e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+}
+window.addEventListener("dragenter", (e) => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragDepth++;
+  els.dropMask.classList.remove("hidden");
+});
+window.addEventListener("dragover", (e) => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "copy";
+});
+window.addEventListener("dragleave", (e) => {
+  if (!hasFiles(e)) return;
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (!dragDepth) els.dropMask.classList.add("hidden");
+});
+window.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dragDepth = 0;
+  els.dropMask.classList.add("hidden");
+  const files = e.dataTransfer ? Array.from(e.dataTransfer.files || []) : [];
+  if (!files.length) return;
+  const f = files[0];
+  if (f.name.toLowerCase().endsWith(".pdf")) {
+    openPdfFile(f);
+  } else if (f.type.startsWith("image/")) {
+    uploadWmImage(f);
+  } else {
+    warn(T("status.dropInvalid"));
+  }
+});
+
+// ---------- theme / about / language ----------
+const THEME_KEY = "yeyin_theme";
+
+function pickTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch (_) {}
+  return "dark";
+}
+
+function updateThemeButton() {
+  const btn = $("btnTheme");
+  if (!btn) return;
+  const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  btn.title = T(theme === "light" ? "themeDark" : "themeLight");
+  btn.setAttribute("aria-label", btn.title);
+}
+
+function applyTheme(theme, persist) {
+  document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+  if (persist) {
+    try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+  }
+  updateThemeButton();
+}
+
+$("btnTheme").onclick = () => {
+  applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light", true);
+};
+$("btnAbout").onclick = () => $("aboutModal").classList.remove("hidden");
+$("aboutClose").onclick = () => $("aboutModal").classList.add("hidden");
+$("aboutModal").onclick = (e) => {
+  if (e.target === $("aboutModal")) $("aboutModal").classList.add("hidden");
+};
+const openQr = (img) => {
+  const caption = img.closest("figure").querySelector("figcaption");
+  const title = (caption ? caption.textContent : img.alt).trim();
+  $("qrTitle").textContent = title;
+  $("qrImage").src = img.src;
+  $("qrImage").alt = title;
+  $("qrModal").classList.remove("hidden");
+};
+document.querySelectorAll(".sponsor-grid img").forEach((img) => {
+  img.tabIndex = 0;
+  img.setAttribute("role", "button");
+  img.addEventListener("click", () => openQr(img));
+  img.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openQr(img);
+    }
+  });
+});
+const closeQr = () => {
+  $("qrModal").classList.add("hidden");
+  $("qrImage").removeAttribute("src");
+};
+$("qrClose").onclick = closeQr;
+$("qrModal").onclick = (e) => {
+  if (e.target === $("qrModal")) closeQr();
+};
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (!$("qrModal").classList.contains("hidden")) {
+    closeQr();
+    return;
+  }
+  $("aboutModal").classList.add("hidden");
+});
+$("lang").onchange = () => applyLanguage($("lang").value, true);
+
+applyTheme(pickTheme(), false);
+applyLanguage(pickLang(), false);
+</script>
+</body>
+</html>

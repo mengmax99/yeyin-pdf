@@ -1,0 +1,13 @@
+{
+    ".url": {
+        "pdfmosaic.main": {
+            "title": "页隐 PDF",
+            "icon": "images/icon_{0}.png",
+            "type": "url",
+            "protocol": "http",
+            "port": "8760",
+            "url": "/",
+            "allUsers": true
+        }
+    }
+}

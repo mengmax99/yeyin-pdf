@@ -1,0 +1,42 @@
+#!/bin/bash
+
+### Creates an isolated Python environment and installs dependencies.
+
+export PATH=/var/apps/python312/target/bin:$PATH
+
+VENV_DIR="${TRIM_PKGVAR}/venv"
+REQ="${TRIM_APPDEST}/server/requirements.txt"
+LOG="${TRIM_PKGVAR}/install.log"
+
+log() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" | tee -a "${LOG}"
+}
+
+fail() {
+    log "$1"
+    cp "${LOG}" "${TRIM_TEMP_LOGFILE}" 2>/dev/null
+    exit 1
+}
+
+mkdir -p "${TRIM_PKGVAR}" || exit 1
+: > "${LOG}"
+
+log "install start (version ${TRIM_APPVER})"
+
+cd "${TRIM_APPDEST}/server" || fail "应用文件缺失，安装失败。"
+
+if [ ! -x "${VENV_DIR}/bin/python" ]; then
+    log "creating python venv ..."
+    python3 -m venv "${VENV_DIR}" >> "${LOG}" 2>&1 || fail "创建 Python 运行环境失败。"
+fi
+
+log "installing dependencies ..."
+if ! "${VENV_DIR}/bin/python" -m pip install --no-cache-dir -r "${REQ}" >> "${LOG}" 2>&1; then
+    log "default index failed, retrying with tsinghua mirror ..."
+    "${VENV_DIR}/bin/python" -m pip install --no-cache-dir \
+        -i https://pypi.tuna.tsinghua.edu.cn/simple \
+        -r "${REQ}" >> "${LOG}" 2>&1 || fail "依赖安装失败，请检查网络后重新安装。"
+fi
+
+log "install done"
+exit 0

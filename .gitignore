@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+error.log
+presets.json
+*.fpk
+dist/
+build/
+*.spec
+.playwright-mcp/
+web/_check.js
+.DS_Store
+Thumbs.db

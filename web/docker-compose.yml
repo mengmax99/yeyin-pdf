@@ -1,0 +1,18 @@
+services:
+  pdf-mosaic:
+    build:
+      context: .
+      args:
+        BASE_IMAGE: ${PDFMOSAIC_BASE_IMAGE:-python:3.13-slim}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+    image: pdf-mosaic-tool:1.6.0
+    container_name: ${PDFMOSAIC_CONTAINER:-pdf-mosaic}
+    ports:
+      - "${PDFMOSAIC_PORT:-8760}:8760"
+    environment:
+      PDFMOSAIC_PASSWORD: ${PDFMOSAIC_PASSWORD:-}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
