@@ -390,75 +390,7 @@ copy pdfmosaic.fpk ..\..\pdfmosaic.fpk
 
 便携版输出为 `dist\YeyinPDF-v1.6.0.exe`。上面的 `--exclude-module` 排除了未使用的科学计算库，可把体积从约 176 MB 降到约 75 MB。
 
-### 发布 Docker 镜像
-
-`web/publish.ps1` 负责构建并推送镜像，凭据只从环境变量读取，不写入脚本：
-
-```powershell
-# GHCR：PAT 需要 write:packages 权限
-$env:REGISTRY_USER="mengmax99"
-$env:REGISTRY_TOKEN="<GitHub PAT>"
-powershell -ExecutionPolicy Bypass -File .\web\publish.ps1 `
-  -Registry ghcr.io -Repository mengmax99/pdf-mosaic-tool
-```
-
-```powershell
-# 阿里云 ACR：先在控制台创建命名空间
-$env:REGISTRY_USER="<阿里云账号>"
-$env:REGISTRY_TOKEN="<容器镜像服务固定密码>"
-powershell -ExecutionPolicy Bypass -File .\web\publish.ps1 `
-  -Registry crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com `
-  -Repository "mengmax99/pdf-mosaic-tool"
-```
-
-发布后，用户即可用 `web/docker-compose.pull.yml` 从对应仓库拉取。令牌只通过 `docker login --password-stdin` 使用，不会落盘。
-
-推送 `v*` 标签或手动运行 `Publish Docker image` 工作流时，GitHub Actions 会自动构建 `linux/amd64` 与 `linux/arm64` 镜像，推送到 `ghcr.io/mengmax99/pdf-mosaic-tool`，并在配置 ACR 凭据后镜像到阿里云 ACR。为保证 ACR 个人版兼容，构建关闭了 provenance/SBOM 证明清单。
-
-要在同一次工作流中同时发布到阿里云 ACR，在仓库 **Settings → Secrets and variables → Actions** 添加：
-
-- Secret `ACR_REGISTRY`：例如 `crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com`
-- Secret `ACR_USERNAME`：阿里云账号
-- Secret `ACR_PASSWORD`：容器镜像服务固定密码
-- Variable `ACR_NAMESPACE`：容器镜像服务命名空间
-
-未配置这些值时，工作流只发布 GHCR，不会报错。
-
-也可以在本机执行（`ACR_PASSWORD` 会提示输入，不回显）：
-
-```powershell
-gh secret set ACR_REGISTRY -R mengmax99/yeyin-pdf --body "crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com"
-gh secret set ACR_USERNAME -R mengmax99/yeyin-pdf --body "<阿里云账号>"
-gh secret set ACR_PASSWORD -R mengmax99/yeyin-pdf
-gh variable set ACR_NAMESPACE -R mengmax99/yeyin-pdf --body "mengmax99"
-```
-
-先在阿里云容器镜像服务创建命名空间，并在「访问凭证」中设置固定密码。
-
-### 同步 GitHub / Gitee
-
-两个远程仓库使用同一提交历史，分支均为 `main`。首次发布时：
-
-```powershell
-git remote add github https://github.com/mengmax99/yeyin-pdf.git
-git remote add gitee https://gitee.com/max-zzz99/yeyin-pdf.git
-git push -u github main
-git push -u gitee main
-```
-
-之后同步只需 `git push github main` 和 `git push gitee main`。Gitee 推送需要账号令牌；也可以在 Gitee 使用「从 GitHub 导入仓库」后手动同步。
-
-Gitee 首次创建仓库可运行：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\publish_gitee.ps1
-```
-
-按提示输入 Gitee 私人令牌（个人设置 → 私人令牌，勾选 `projects` 权限）。令牌只在内存中使用，推送阶段按 Git 提示登录 Gitee。
-
-GitHub Actions 也可以自动镜像：在仓库 Secrets 添加 `GITEE_TOKEN`（同一类 Gitee 私人令牌），之后推送 `main` 或 `v*` 标签会自动创建/同步 Gitee 仓库；未配置时该工作流直接跳过。
-
-两边的 Release 上传同一组产物：`YeyinPDF-v1.6.0.exe`、`pdfmosaic-1.6.0-docker.tar.gz`、`pdfmosaic.fpk`。
+维护者发布 Docker 镜像、配置 ACR/Gitee/Docker Hub 凭据与同步仓库的流程，见 [docs/RELEASING.md](docs/RELEASING.md)。
 
 `fnpack` 官方文档：<https://developer.fnnas.com/docs/cli/fnpack/>
 
@@ -489,13 +421,6 @@ GitHub Actions 也可以自动镜像：在仓库 Secrets 添加 `GITEE_TOKEN`（
 也可以通过[爱发电](https://afdian.com/u/06824dcc238011ef917852540025c377)赞助。
 
 请只使用本仓库中展示的收款码；付款前核对仓库地址和作者。Fork 或转载页面可能替换二维码，请注意分辨。
-
-## 项目成长
-
-[![Star History Chart](https://api.star-history.com/svg?repos=mengmax99/yeyin-pdf&type=Date)](https://star-history.com/#mengmax99/yeyin-pdf&Date)
-
-![GitHub stars](https://img.shields.io/github/stars/mengmax99/yeyin-pdf)
-![GitHub forks](https://img.shields.io/github/forks/mengmax99/yeyin-pdf)
 
 ## 许可证与第三方组件
 
