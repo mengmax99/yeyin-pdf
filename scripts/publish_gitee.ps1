@@ -75,7 +75,7 @@ if (-not $release) {
     $body = @{
         tag_name = $Tag
         name = "Yeyin PDF $Tag"
-        body = "Windows 便携版与 fnOS 安装包。Docker 离线镜像请从 GitHub Releases 下载：https://github.com/mengmax99/yeyin-pdf/releases"
+        body = "Windows portable build and fnOS package. Docker offline image: https://github.com/mengmax99/yeyin-pdf/releases"
         target_commitish = "main"
         prerelease = $false
     } | ConvertTo-Json -Compress

@@ -78,3 +78,36 @@ jobs:
           url="https://${GITEE_USER}:${GITEE_TOKEN}@gitee.com/${GITEE_USER}/yeyin-pdf.git"
           git push "$url" refs/remotes/origin/main:refs/heads/main
           git push "$url" --tags
+
+      - name: Sync release notes to Gitee
+        if: env.GITEE_TOKEN != '' && steps.gitee.outputs.user != ''
+        env:
+          GITEE_USER: ${{ steps.gitee.outputs.user }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          if [ -z "$tag" ]; then
+            echo "No tag found; skipping release notes."
+            exit 0
+          fi
+          release=$(curl -sS "https://gitee.com/api/v5/repos/$GITEE_USER/yeyin-pdf/releases/tags/$tag?access_token=$GITEE_TOKEN")
+          id=$(printf '%s' "$release" | jq -r '.id // empty')
+          if [ -z "$id" ]; then
+            echo "No Gitee release for $tag; skipping."
+            exit 0
+          fi
+          if ! body=$(gh release view "$tag" -R "$GITHUB_REPOSITORY" --json body --jq .body); then
+            echo "No GitHub release for $tag; skipping."
+            exit 0
+          fi
+          payload=$(printf '%s\n\n---\n\nGitee 镜像：https://gitee.com/%s/yeyin-pdf\n' "$body" "$GITEE_USER" | jq -Rs '{body: .}')
+          status=$(curl -sS -o /tmp/gitee-release.json -w '%{http_code}' \
+            -X PATCH "https://gitee.com/api/v5/repos/$GITEE_USER/yeyin-pdf/releases/$id?access_token=$GITEE_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "$payload")
+          if [ "$status" != "200" ]; then
+            echo "::error::Gitee release notes update failed (HTTP $status)."
+            cat /tmp/gitee-release.json
+            exit 1
+          fi
+          echo "Synced release notes for $tag."
