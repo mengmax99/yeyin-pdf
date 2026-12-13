@@ -129,6 +129,7 @@ GitHub Actions 也可以自动镜像：在仓库 Secrets 添加 `GITEE_TOKEN`，
 ## 5. README 与 Gitee 显示
 
 - GitHub 首页使用英文 `README.md`，其中包含「Project growth」Star History 热图。
+- 英文 `README.md` 与中文 `README.zh-CN.md` 内容对应；修改功能、安装或构建说明时请同步更新两边。
 - 中文完整版为 `README.zh-CN.md`，同样保留「项目成长」热图。
 - Gitee 优先显示 `README.osc.md`，该文件由 `README.zh-CN.md` 生成，内容为中文并移除热图。
 - 修改中文 README 后运行：

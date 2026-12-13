@@ -12,6 +12,7 @@
 - Docker 新增直接拉取与离线镜像两种部署方式：提供 `docker-compose.pull.yml`、GHCR / 阿里云 ACR 发布脚本与 `dist/pdfmosaic-1.6.0-docker.tar.gz`（约 141 MB）；本地构建支持基础镜像与 PyPI 国内加速，宿主机端口可用 `PDFMOSAIC_PORT` 修改。
 - 正式发布容器镜像：`ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0` 与 `crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0`，含 `latest`，支持 linux/amd64 与 linux/arm64，公开可匿名拉取；新增 Docker Hub `docker.io/mengmax99/pdf-mosaic-tool:1.6.0` 与 `latest`，三个仓库同 digest。
 - README 新增 macOS Docker Desktop 安装与运行说明；维护者发布、ACR/Gitee/Docker Hub 凭据与同步流程移至 `docs/RELEASING.md`；GitHub 首页改为英文 `README.md` 并保留「Project growth」热图，中文完整版为 `README.zh-CN.md`，Gitee 通过 `README.osc.md` 显示不含热图的中文版本。
+- 英文 `README.md` 由概览扩充为完整文档：包含界面截图、Windows/Docker/macOS/fnOS 安装、环境变量与端口、构建、隐私、赞助与热图。
 - 同步发布 Gitee 仓库 `max-zzz99/yeyin-pdf` 与 Release `v1.6.0`（exe + fpk）；Docker 离线包超过 Gitee 100 MB 附件上限，保留在 GitHub 与 ACR。
 - Web、Docker 与飞牛 fnOS 安装包同步升级至 1.6.0，重新打包 `pdfmosaic.fpk`。
 

@@ -476,7 +476,7 @@ copy pdfmosaic.fpk ..\..\pdfmosaic.fpk
 
 ## English summary
 
-Yeyin PDF is a local-first PDF privacy tool with a pixel-art interface: mosaic selection, automatic redaction, text/image watermarks, compression, and AES-256 encrypted export. It runs on Windows as a portable `.exe`, as a Docker / Web service, and as a fnOS package. No cloud, no telemetry; passwords stay in memory. See [README.md](README.md) for the English overview.
+Yeyin PDF is a local-first PDF privacy tool with a pixel-art interface: mosaic selection, automatic redaction, text/image watermarks, compression, and AES-256 encrypted export. It runs on Windows as a portable `.exe`, as a Docker / Web service, and as a fnOS package. No cloud, no telemetry; passwords stay in memory. See [README.md](README.md) for the full English documentation.
 
 ---
 
