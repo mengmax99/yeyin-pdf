@@ -1,0 +1,14 @@
+services:
+  pdf-mosaic:
+    image: ${PDFMOSAIC_IMAGE:-docker.io/mengmax99/pdf-mosaic-tool:1.6.0}
+    container_name: ${PDFMOSAIC_CONTAINER:-pdf-mosaic}
+    pull_policy: ${PDFMOSAIC_PULL_POLICY:-missing}
+    ports:
+      - "${PDFMOSAIC_PORT:-8760}:8760"
+    environment:
+      PDFMOSAIC_PASSWORD: ${PDFMOSAIC_PASSWORD:-}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

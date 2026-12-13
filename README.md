@@ -145,6 +145,7 @@ Choose a method that fits your network:
 | --- | --- | --- |
 | Local build | You have the source and want to modify it | `docker compose up -d --build` |
 | Pull prebuilt | You can reach GHCR, Alibaba Cloud ACR or Docker Hub | `docker compose -f docker-compose.pull.yml up -d` |
+| Pull from Docker Hub | The compose file should default to the Docker Hub image | `docker compose -f docker-compose.dockerhub.yml up -d` |
 | Offline image | NAS, intranet, or an unstable network in mainland China | `docker load`, then use the pull command |
 
 Run the commands from the project's `web` directory:
@@ -187,6 +188,12 @@ Docker Hub works the same way:
 ```powershell
 $env:PDFMOSAIC_IMAGE="docker.io/mengmax99/pdf-mosaic-tool:1.6.0"
 docker compose -f docker-compose.pull.yml up -d
+```
+
+Or use the Docker Hub compose file directly; it already defaults to `docker.io/mengmax99/pdf-mosaic-tool:1.6.0`, so no environment variable is needed:
+
+```powershell
+docker compose -f docker-compose.dockerhub.yml up -d
 ```
 
 All three registries are public; no `docker login` is needed. Log in only when using your own private registry.
@@ -235,7 +242,7 @@ Variables and port mapping:
 | `PDFMOSAIC_PASSWORD` | empty | Web access password; empty disables login. Compose reads it from the host environment or `web/.env` and injects it into the container. |
 | `PDFMOSAIC_PORT` | `8760` | Host port; Compose maps it to the container's fixed port 8760. |
 | `PDFMOSAIC_CONTAINER` | `pdf-mosaic` | Container name. |
-| `PDFMOSAIC_IMAGE` | `ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0` | Used only by `docker-compose.pull.yml`; can be the ACR image, Docker Hub image or a local offline tag. |
+| `PDFMOSAIC_IMAGE` | `ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0` | Used by the pull/offline compose files. `docker-compose.dockerhub.yml` already defaults to `docker.io/mengmax99/pdf-mosaic-tool:1.6.0` and can still be overridden with this variable. |
 | `PDFMOSAIC_PULL_POLICY` | `missing` | Set to `never` in offline environments to avoid network pulls. |
 | `PDFMOSAIC_BASE_IMAGE` | `python:3.13-slim` | Local builds only; can be a China mirror. |
 | `PIP_INDEX_URL` | `https://pypi.org/simple` | Local builds only; can be a China PyPI mirror. |
@@ -286,7 +293,7 @@ docker compose down               # stop and remove the container
 docker compose up -d --build      # rebuild and start
 ```
 
-When using the pull or offline image, add `-f docker-compose.pull.yml` to each command, for example `docker compose -f docker-compose.pull.yml logs -f`.
+When using the pull or offline image, add the matching `-f` file to each command, for example `docker compose -f docker-compose.pull.yml logs -f`; for the Docker Hub file use `-f docker-compose.dockerhub.yml`.
 
 #### 5. Start on boot
 
@@ -338,6 +345,25 @@ services:
       - ALL
 ```
 
+`web/docker-compose.dockerhub.yml` (Docker Hub default):
+
+```yaml
+services:
+  pdf-mosaic:
+    image: ${PDFMOSAIC_IMAGE:-docker.io/mengmax99/pdf-mosaic-tool:1.6.0}
+    container_name: ${PDFMOSAIC_CONTAINER:-pdf-mosaic}
+    pull_policy: ${PDFMOSAIC_PULL_POLICY:-missing}
+    ports:
+      - "${PDFMOSAIC_PORT:-8760}:8760"
+    environment:
+      PDFMOSAIC_PASSWORD: ${PDFMOSAIC_PASSWORD:-}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+```
+
 The default image tag matches the current version. Sessions and uploaded files live only in memory; after a container restart, upload again. Inactive sessions are cleaned up after 6 hours. Tested on Windows 11 + Docker Desktop 29.10.1 (WSL2); the container runs as non-root uid 10001.
 
 #### 6. macOS installation and usage
@@ -367,7 +393,7 @@ docker run -d --name pdf-mosaic \
 ```
 
 4. Open <http://localhost:8760>. Change the port with `-p 8761:8760`; set the password with `-e PDFMOSAIC_PASSWORD=...`.
-5. You can also use `docker compose -f docker-compose.pull.yml up -d`; the commands are the same as on Windows.
+5. You can also use `docker compose -f docker-compose.pull.yml up -d` or the Docker Hub version `docker compose -f docker-compose.dockerhub.yml up -d`; the commands are the same as on Windows.
 
 To run the native desktop window on macOS, run `python pdf_mosaic_tool.py` from source. The desktop build is currently Windows-only; macOS source runs are not officially packaged or verified.
 
