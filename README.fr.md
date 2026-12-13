@@ -4,12 +4,12 @@
 
 Auteur : [Max-Zzz](https://github.com/mengmax99)
 
-**Langues :** [简体中文](README.md) · [English](README.en.md) · Français · [한국어](README.ko.md) · [日本語](README.ja.md)
+**Langues :** [简体中文](README.zh-CN.md) · [English](README.md) · Français · [한국어](README.ko.md) · [日本語](README.ja.md)
 
 **GitHub :** [mengmax99/yeyin-pdf](https://github.com/mengmax99/yeyin-pdf)<br>
 **Gitee (miroir pour la Chine) :** [max-zzz99/yeyin-pdf](https://gitee.com/max-zzz99/yeyin-pdf) — le code, les fichiers de publication et les notes sont synchronisés pour un téléchargement plus rapide en Chine continentale.
 
-> Cette page est un aperçu condensé. Le [README chinois](README.md) contient la documentation complète.
+> Cette page est un aperçu condensé. Le [README chinois](README.zh-CN.md) contient la documentation complète.
 >
 > Version actuelle : **1.6.0**
 
@@ -21,7 +21,7 @@ L'application de bureau, le service Docker / Web et le paquet fnOS partagent le 
 
 ## Aperçu de l'interface
 
-Voir le [README chinois](README.md#界面预览) pour les captures du bureau et du web, en thèmes clair et sombre.
+Voir le [README chinois](README.zh-CN.md#界面预览) pour les captures du bureau et du web, en thèmes clair et sombre.
 
 ## Points clés
 
@@ -110,7 +110,7 @@ python pdf_mosaic_tool.py
 
 ## Compilation
 
-Les instructions complètes se trouvent dans le [README chinois](README.md#构建). En résumé :
+Les instructions complètes se trouvent dans le [README chinois](README.zh-CN.md#构建). En résumé :
 
 ```powershell
 pip install pyinstaller
@@ -129,7 +129,7 @@ Signalez les bogues et suggestions via [GitHub Issues](https://github.com/mengma
 
 ## Soutien
 
-Le soutien volontaire finance le développement et les tests. Les QR codes WeChat Pay, Alipay et Afdian sont dans le [README chinois](README.md#赞助). Un don ne donne ni licence commerciale ni support prioritaire.
+Le soutien volontaire finance le développement et les tests. Les QR codes WeChat Pay, Alipay et Afdian sont dans le [README chinois](README.zh-CN.md#赞助). Un don ne donne ni licence commerciale ni support prioritaire.
 
 ## Licence
 

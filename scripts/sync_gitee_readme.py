@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Generate the Gitee-specific README from README.md.
+"""Generate the Gitee-specific README from README.zh-CN.md.
 
 Gitee displays README.osc.md in preference to README.md, while GitHub keeps
-using README.md. The generated file omits the GitHub-only "项目成长" section.
+using README.md (English). The generated file is Chinese and omits the
+GitHub-only "项目成长" section.
 """
 from __future__ import annotations
 
@@ -11,16 +12,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "README.md"
+SOURCE = ROOT / "README.zh-CN.md"
 TARGET = ROOT / "README.osc.md"
 SECTION = "## 项目成长"
-HEADER = "<!-- Gitee-specific README generated from README.md; GitHub-only star history removed. -->\n\n"
+HEADER = "<!-- Gitee-specific README generated from README.zh-CN.md; GitHub-only star history removed. -->\n\n"
 
 
 def render(text: str) -> str:
     start = text.find(SECTION)
     if start == -1:
-        raise SystemExit(f"{SECTION!r} not found in README.md")
+        raise SystemExit(f"{SECTION!r} not found in README.zh-CN.md")
     end = text.find("\n## ", start + len(SECTION))
     if end == -1:
         raise SystemExit("next section after 项目成长 not found")

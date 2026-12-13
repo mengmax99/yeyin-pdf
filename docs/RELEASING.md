@@ -6,7 +6,7 @@
 
 ## 1. 构建产物
 
-Windows 便携版、fnOS 包的构建命令见 [README 的「构建」章节](../README.md#构建)。
+Windows 便携版、fnOS 包的构建命令见 [中文 README 的「构建」章节](../README.zh-CN.md#构建)。
 
 ## 2. 发布 Docker 镜像
 
@@ -35,7 +35,7 @@ powershell -ExecutionPolicy Bypass -File .\web\publish.ps1 `
   -Repository "<ACR_NAMESPACE>/pdf-mosaic-tool"
 ```
 
-当前 ACR 实例域名与命名空间见 README 的「已发布镜像」表。
+当前 ACR 实例域名与命名空间见 `README.zh-CN.md` 的「已发布镜像」表。
 
 ### GitHub Actions 自动发布
 
@@ -128,15 +128,16 @@ GitHub Actions 也可以自动镜像：在仓库 Secrets 添加 `GITEE_TOKEN`，
 
 ## 5. README 与 Gitee 显示
 
-- GitHub 显示 `README.md`，其中包含「项目成长」的 Star History 热图。
-- Gitee 优先显示 `README.osc.md`，该文件由 `README.md` 生成并移除热图。
-- 修改 `README.md` 后运行：
+- GitHub 首页使用英文 `README.md`，其中包含「Project growth」Star History 热图。
+- 中文完整版为 `README.zh-CN.md`，同样保留「项目成长」热图。
+- Gitee 优先显示 `README.osc.md`，该文件由 `README.zh-CN.md` 生成，内容为中文并移除热图。
+- 修改中文 README 后运行：
 
 ```bash
 python scripts/sync_gitee_readme.py
 ```
 
-然后提交 `README.osc.md`。`gitee-mirror` 工作流会运行 `--check`，不一致时会失败。
+然后提交 `README.osc.md`。`gitee-mirror` 工作流会运行 `--check`，不一致时会失败。修改英文首页时直接编辑 `README.md`。
 
 ## 6. 凭据安全
 

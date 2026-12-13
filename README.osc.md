@@ -1,4 +1,4 @@
-<!-- Gitee-specific README generated from README.md; GitHub-only star history removed. -->
+<!-- Gitee-specific README generated from README.zh-CN.md; GitHub-only star history removed. -->
 
 # 页隐 PDF · Yeyin PDF
 
@@ -6,7 +6,7 @@
 
 作者 / Author：[Max-Zzz](https://github.com/mengmax99)
 
-**语言 / Languages：** 简体中文 · [English](README.en.md) · [Français](README.fr.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
+**语言 / Languages：** 简体中文 · [English](README.md) · [Français](README.fr.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
 ![Version](https://img.shields.io/badge/version-1.6.0-ef7d57)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Docker%20%7C%20fnOS-3476e8)
@@ -471,7 +471,7 @@ copy pdfmosaic.fpk ..\..\pdfmosaic.fpk
 
 ## English summary
 
-Yeyin PDF is a local-first PDF privacy tool with a pixel-art interface: mosaic selection, automatic redaction, text/image watermarks, compression, and AES-256 encrypted export. It runs on Windows as a portable `.exe`, as a Docker / Web service, and as a fnOS package. No cloud, no telemetry; passwords stay in memory. See [README.en.md](README.en.md) for the English overview.
+Yeyin PDF is a local-first PDF privacy tool with a pixel-art interface: mosaic selection, automatic redaction, text/image watermarks, compression, and AES-256 encrypted export. It runs on Windows as a portable `.exe`, as a Docker / Web service, and as a fnOS package. No cloud, no telemetry; passwords stay in memory. See [README.md](README.md) for the English overview.
 
 ---
 

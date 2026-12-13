@@ -4,12 +4,12 @@
 
 作者：[Max-Zzz](https://github.com/mengmax99)
 
-**言語：** [简体中文](README.md) · [English](README.en.md) · [Français](README.fr.md) · [한국어](README.ko.md) · 日本語
+**言語：** [简体中文](README.zh-CN.md) · [English](README.md) · [Français](README.fr.md) · [한국어](README.ko.md) · 日本語
 
 **GitHub：** [mengmax99/yeyin-pdf](https://github.com/mengmax99/yeyin-pdf)<br>
 **Gitee（中国ミラー）：** [max-zzz99/yeyin-pdf](https://gitee.com/max-zzz99/yeyin-pdf) — コード、配布ファイル、リリースノートを同期し、中国本土でのダウンロードを高速化しています。
 
-> このページは簡易概要です。完全なドキュメントは[中国語 README](README.md)にあります。
+> このページは簡易概要です。完全なドキュメントは[中国語 README](README.zh-CN.md)にあります。
 >
 > 現在のバージョン：**1.6.0**
 
@@ -21,7 +21,7 @@ Yeyin PDF は、PDF を共有する前に機密情報を除去するためのロ
 
 ## インターフェース
 
-デスクトップ版と Web 版のライト／ダークテーマのスクリーンショットは[中国語 README](README.md#界面预览)をご覧ください。
+デスクトップ版と Web 版のライト／ダークテーマのスクリーンショットは[中国語 README](README.zh-CN.md#界面预览)をご覧ください。
 
 ## 主な機能
 
@@ -110,7 +110,7 @@ python pdf_mosaic_tool.py
 
 ## ビルド
 
-詳しいビルド手順は[中国語 README](README.md#构建)にあります。概要：
+詳しいビルド手順は[中国語 README](README.zh-CN.md#构建)にあります。概要：
 
 ```powershell
 pip install pyinstaller
@@ -129,7 +129,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed `
 
 ## スポンサー
 
-任意のスポンサーは開発とテストを支えます。WeChat Pay、Alipay、Afdian の QR コードは[中国語 README](README.md#赞助)にあります。スポンサーは商用ライセンスや優先サポートを意味しません。
+任意のスポンサーは開発とテストを支えます。WeChat Pay、Alipay、Afdian の QR コードは[中国語 README](README.zh-CN.md#赞助)にあります。スポンサーは商用ライセンスや優先サポートを意味しません。
 
 ## ライセンス
 
