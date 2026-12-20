@@ -129,7 +129,7 @@ GitHub Actions 也可以自动镜像：在仓库 Secrets 添加 `GITEE_TOKEN`，
 - `pdfmosaic-1.6.0-docker.tar.gz`（GitHub 专用，Gitee 附件上限 100 MB）
 - `pdfmosaic.fpk`
 
-GitHub 上新上传附件后，向 `main` 推送或手动运行 `Mirror to Gitee` 工作流即可：它会同步 Release 说明，并把 Gitee 上尚缺、且不超过 100 MB 的附件自动补传到 Gitee Release。
+GitHub Release 附件用 `gh release upload v1.6.0 <文件> -R mengmax99/yeyin-pdf` 上传。Gitee Release 附件需从国内网络上传：在 Gitee 发布页网页上传，或在本地运行 `scripts/publish_gitee.ps1`。不要在 GitHub Actions 里上传大附件到 Gitee：海外构建机到 Gitee 的上传会卡住（实测 82 MB 的 deb 超过 1 小时仍未完成）；`gitee-mirror` 工作流只负责同步代码、检查 README 与同步 Release 说明。
 
 `fnpack` 官方文档：<https://developer.fnnas.com/docs/cli/fnpack/>
 

@@ -14,7 +14,7 @@
 - README 新增 macOS Docker Desktop 安装与运行说明；维护者发布、ACR/Gitee/Docker Hub 凭据与同步流程移至 `docs/RELEASING.md`；GitHub 首页改为英文 `README.md` 并保留「Project growth」热图，中文完整版为 `README.zh-CN.md`，Gitee 通过 `README.osc.md` 显示不含热图的中文版本。
 - 英文 `README.md` 由概览扩充为完整文档：包含界面截图、Windows/Docker/macOS/fnOS 安装、环境变量与端口、构建、隐私、赞助与热图。
 - 新增 `web/docker-compose.dockerhub.yml`，默认使用 Docker Hub 镜像 `docker.io/mengmax99/pdf-mosaic-tool:1.6.0`，可直接拉取启动；中英文 README 同步补充 Docker Hub 专用部署方式。
-- 同步发布 Gitee 仓库 `max-zzz99/yeyin-pdf` 与 Release `v1.6.0`（exe + fpk + Linux deb）；Docker 离线包超过 Gitee 100 MB 附件上限，保留在 GitHub 与 ACR；`gitee-mirror` 工作流会自动把 GitHub Release 中 Gitee 尚缺且不超过 100 MB 的附件补传到 Gitee。
+- 同步发布 Gitee 仓库 `max-zzz99/yeyin-pdf` 与 Release `v1.6.0`（exe + fpk + Linux deb）；Docker 离线包超过 Gitee 100 MB 附件上限，保留在 GitHub 与 ACR；Gitee Release 的附件（含 Linux deb）需从国内网络上传，`gitee-mirror` 工作流只同步代码、README 与 Release 说明。
 - 新增 Linux 桌面版安装包 `yeyin-pdf_1.6.0_amd64.deb`（约 78 MB，2026-12-20 补充）：在 Debian 13 上由源码用 PyInstaller 构建，适用于 x86_64 的 Debian 13+ / Ubuntu 24.04+（glibc ≥ 2.38）桌面系统；安装后提供 `/opt/yeyin-pdf/yeyin-pdf`、`/usr/bin/yeyin-pdf`、应用菜单项（页隐 PDF / Yeyin PDF）与 hicolor 图标。桌面版本地运行、无登录口令，只有打开加密 PDF 或启用「输出加密」时才使用 PDF 密码。
 - 新增 `scripts/build_linux_deb.sh`（`dpkg-deb --root-owner-group` 打包脚本）与 `页隐PDF-v1.6.0.spec`（PyInstaller 配置，Windows 与 Linux 共用）；spec 的 `hiddenimports` 加入 `PIL._tkinter_finder`、`PIL._imagingtk`，修复打包版打开 PDF 渲染预览时 `ImageTk` 报错的问题。README 五语言同步补充 Linux 桌面版安装与构建说明。
 - Web、Docker 与飞牛 fnOS 安装包同步升级至 1.6.0，重新打包 `pdfmosaic.fpk`。
