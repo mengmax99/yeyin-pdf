@@ -119,3 +119,46 @@ jobs:
             exit 1
           fi
           echo "Synced release notes for $tag."
+
+      - name: Sync missing release assets to Gitee
+        if: env.GITEE_TOKEN != '' && steps.gitee.outputs.user != ''
+        env:
+          GITEE_USER: ${{ steps.gitee.outputs.user }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          if [ -z "$tag" ]; then
+            echo "No tag found; skipping release assets."
+            exit 0
+          fi
+          release=$(curl -sS "https://gitee.com/api/v5/repos/$GITEE_USER/yeyin-pdf/releases/tags/$tag?access_token=$GITEE_TOKEN")
+          id=$(printf '%s' "$release" | jq -r '.id // empty')
+          if [ -z "$id" ]; then
+            echo "No Gitee release for $tag; skipping release assets."
+            exit 0
+          fi
+          existing=$(printf '%s' "$release" | jq -r '.assets[]?.name')
+          gh release view "$tag" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | [.name, (.size|tostring)] | @tsv' > /tmp/gh-assets.tsv
+          while IFS=$'\t' read -r name size; do
+            [ -n "$name" ] || continue
+            if printf '%s\n' "$existing" | grep -qxF "$name"; then
+              echo "Gitee already has $name."
+              continue
+            fi
+            if [ "$size" -gt 104857600 ]; then
+              echo "Skipping $name: $size bytes exceeds Gitee's 100 MB attachment limit."
+              continue
+            fi
+            echo "Uploading $name ($size bytes) to Gitee release $tag..."
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "$name" -O /tmp/gitee-asset
+            status=$(curl -sS -o /tmp/gitee-upload.json -w '%{http_code}' \
+              -X POST "https://gitee.com/api/v5/repos/$GITEE_USER/yeyin-pdf/releases/$id/attach_files?access_token=$GITEE_TOKEN" \
+              -F "file=@/tmp/gitee-asset;filename=$name")
+            rm -f /tmp/gitee-asset
+            if [ "$status" != "200" ] && [ "$status" != "201" ]; then
+              echo "::error::Failed to upload $name to Gitee (HTTP $status)."
+              cat /tmp/gitee-upload.json
+              exit 1
+            fi
+            echo "Uploaded $name to Gitee."
+          done < /tmp/gh-assets.tsv

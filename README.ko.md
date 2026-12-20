@@ -40,6 +40,7 @@ Yeyin PDF는 PDF를 공유하기 전에 민감한 정보를 제거하는 로컬 
 | 플랫폼 | 배포 방식 |
 | --- | --- |
 | Windows 10 / 11 | 설치 없는 단일 `.exe` 포터블 |
+| Linux (x86_64) | Debian 패키지 `yeyin-pdf_1.6.0_amd64.deb` (Debian 13+ / Ubuntu 24.04+, X11) |
 | Docker / Web | Docker Compose; 브라우저에서 포트 8760 접속 |
 | fnOS | 앱 센터에서 `.fpk` 설치 |
 | 소스 실행 | 데스크톱 Python 3.10+, 웹 서비스 Python 3.13 |
@@ -52,9 +53,10 @@ Yeyin PDF는 PDF를 공유하기 전에 민감한 정보를 제거하는 로컬 
 **Gitee Releases(중국 미러)**
 <https://gitee.com/max-zzz99/yeyin-pdf/releases>
 
-Gitee에서는 Windows 빌드와 fnOS 패키지를 제공합니다. Docker 오프라인 이미지는 Gitee 첨부 파일 한도 100 MB를 초과하므로 GitHub Releases에서만 내려받을 수 있습니다.
+Gitee에서는 Windows 빌드, Linux 빌드, fnOS 패키지를 제공합니다. Docker 오프라인 이미지는 Gitee 첨부 파일 한도 100 MB를 초과하므로 GitHub Releases에서만 내려받을 수 있습니다.
 
 - `YeyinPDF-v1.6.0.exe` — Windows 포터블, 더블클릭으로 실행.
+- `yeyin-pdf_1.6.0_amd64.deb` — Linux 데스크톱 버전 (x86_64, Debian 13+ / Ubuntu 24.04+).
 - `pdfmosaic.fpk` — fnOS 패키지.
 - `pdfmosaic-1.6.0-docker.tar.gz` — GitHub Releases 전용.
 
@@ -66,6 +68,16 @@ Gitee에서는 Windows 빌드와 fnOS 패키지를 제공합니다. Docker 오�
 2. 더블클릭합니다. Python 설치가 필요 없습니다.
 3. 첫 실행 시 SmartScreen이 나타나면 “추가 정보 → 실행”을 선택합니다.
 4. 테마와 언어 설정은 `%APPDATA%\YeYinPDF\`에 저장됩니다.
+
+### Linux(.deb)
+
+Debian 13(trixie) 계열 또는 Ubuntu 24.04 이상의 x86_64 데스크톱 환경용입니다(glibc 2.38 이상, X11 세션 필요).
+
+```bash
+sudo apt install ./yeyin-pdf_1.6.0_amd64.deb
+```
+
+앱 메뉴의 “Yeyin PDF”로 실행하거나 터미널에서 `yeyin-pdf 파일.pdf`를 실행합니다. 로그인 암호는 필요 없으며, PDF 암호는 암호화된 PDF를 열거나 “출력 암호화”를 켤 때만 사용됩니다. 제거는 `sudo apt remove yeyin-pdf`입니다. Debian 12, Ubuntu 22.04 같은 이전 배포판에서는 Docker / Web 버전이나 소스 실행을 사용하세요. 현재 amd64만 제공하며, arm64는 arm64 환경(또는 QEMU 사용자 모드 에뮬레이션)에서 빌드해야 합니다([중국어 README](README.zh-CN.md#构建)의 “构建” 참고).
 
 ### Docker / Web
 
@@ -122,6 +134,8 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed `
   --exclude-module matplotlib --exclude-module numba --exclude-module llvmlite `
   pdf_mosaic_tool.py
 ```
+
+Linux `.deb`는 Linux에서만 빌드할 수 있습니다(PyInstaller는 크로스 컴파일 미지원). `pyinstaller --clean --noconfirm 页隐PDF-v1.6.0.spec` 실행 후 `bash scripts/build_linux_deb.sh`를 실행하며, 자세한 내용은 [중국어 README](README.zh-CN.md#构建)에 있습니다.
 
 ## 기여
 

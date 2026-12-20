@@ -40,6 +40,7 @@ Yeyin PDF は、PDF を共有する前に機密情報を除去するためのロ
 | プラットフォーム | 配布方法 |
 | --- | --- |
 | Windows 10 / 11 | インストール不要の単一 `.exe` ポータブル版 |
+| Linux (x86_64) | Debian パッケージ `yeyin-pdf_1.6.0_amd64.deb`（Debian 13+ / Ubuntu 24.04+、X11） |
 | Docker / Web | Docker Compose。ブラウザーでポート 8760 にアクセス |
 | fnOS | アプリセンターから `.fpk` をインストール |
 | ソース実行 | デスクトップ版 Python 3.10+、Web サービス Python 3.13 |
@@ -52,9 +53,10 @@ Yeyin PDF は、PDF を共有する前に機密情報を除去するためのロ
 **Gitee Releases（中国ミラー）**
 <https://gitee.com/max-zzz99/yeyin-pdf/releases>
 
-Gitee では Windows 版と fnOS パッケージを提供します。Docker オフラインイメージは Gitee の添付ファイル上限 100 MB を超えるため、GitHub Releases からのみダウンロードできます。
+Gitee では Windows 版、Linux 版、fnOS パッケージを提供します。Docker オフラインイメージは Gitee の添付ファイル上限 100 MB を超えるため、GitHub Releases からのみダウンロードできます。
 
 - `YeyinPDF-v1.6.0.exe` — Windows ポータブル版。ダブルクリックで起動。
+- `yeyin-pdf_1.6.0_amd64.deb` — Linux デスクトップ版（x86_64、Debian 13+ / Ubuntu 24.04+）。
 - `pdfmosaic.fpk` — fnOS パッケージ。
 - `pdfmosaic-1.6.0-docker.tar.gz` — GitHub Releases のみ。
 
@@ -66,6 +68,16 @@ Gitee では Windows 版と fnOS パッケージを提供します。Docker オ�
 2. ダブルクリックで起動します。Python のインストールは不要です。
 3. 初回起動時に SmartScreen が表示されたら、「詳細情報 → 実行」を選択します。
 4. テーマと言語の設定は `%APPDATA%\YeYinPDF\` に保存されます。
+
+### Linux（.deb）
+
+Debian 13（trixie）系または Ubuntu 24.04 以降の x86_64 デスクトップ環境向けです（glibc 2.38 以上と X11 セッションが必要）。
+
+```bash
+sudo apt install ./yeyin-pdf_1.6.0_amd64.deb
+```
+
+アプリケーションメニューの「Yeyin PDF」から起動するか、ターミナルで `yeyin-pdf ファイル.pdf` を実行します。ログイン用のパスワードは不要で、PDF のパスワードは暗号化された PDF を開くときや「出力を暗号化」を有効にしたときだけ使用します。アンインストールは `sudo apt remove yeyin-pdf` です。Debian 12 や Ubuntu 22.04 などの古いディストリビューションでは Docker / Web 版またはソース実行を使用してください。現時点では amd64 のみ提供しています。arm64 は arm64 環境（または QEMU ユーザーモードエミュレーション）でビルドしてください（[中国語 README](README.zh-CN.md#构建)の「构建」を参照）。
 
 ### Docker / Web
 
@@ -122,6 +134,8 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed `
   --exclude-module matplotlib --exclude-module numba --exclude-module llvmlite `
   pdf_mosaic_tool.py
 ```
+
+Linux の `.deb` は Linux 上でのみビルドできます（PyInstaller はクロスコンパイル非対応）。`pyinstaller --clean --noconfirm 页隐PDF-v1.6.0.spec` の後、`bash scripts/build_linux_deb.sh` を実行します。詳しくは[中国語 README](README.zh-CN.md#构建)をご覧ください。
 
 ## コントリビューション
 

@@ -7,7 +7,7 @@ Author: [Max-Zzz](https://github.com/mengmax99)
 **Languages:** [简体中文](README.zh-CN.md) · English · [Français](README.fr.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
 ![Version](https://img.shields.io/badge/version-1.6.0-ef7d57)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Docker%20%7C%20fnOS-3476e8)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Docker%20%7C%20fnOS-3476e8)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-7764d9)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-support%20development-e05d7b)](#sponsorship)
 [![Gitee](https://gitee.com/max-zzz99/yeyin-pdf/badge/star.svg?theme=dark)](https://gitee.com/max-zzz99/yeyin-pdf)
@@ -20,7 +20,7 @@ Author: [Max-Zzz](https://github.com/mengmax99)
 </p>
 
 **Yeyin** (页隐, “hidden in the page”) is a pixel-art PDF privacy tool: drag to mosaic an area, automatically redact phone numbers, national ID numbers, email addresses or custom regular expressions, add text or image watermarks, compress, and export with AES-256 encryption.
-The same engine powers the **Windows desktop app**, the **Docker / Web service**, and the **fnOS package**.
+The same engine powers the **Windows desktop app**, the **Linux desktop app (`.deb`)**, the **Docker / Web service**, and the **fnOS package**.
 
 Current version: **v1.6.0**
 
@@ -68,6 +68,7 @@ Current version: **v1.6.0**
 | Platform | Delivery | Notes |
 | --- | --- | --- |
 | Windows 10 / 11 | Portable single-file `.exe` | No installation; about 75 MB |
+| Linux (x86_64) | Debian package `yeyin-pdf_1.6.0_amd64.deb` | Debian 13+ / Ubuntu 24.04+ (glibc ≥ 2.38), X11 desktop; about 78 MB |
 | Docker / Web | Docker Compose; browser access on port 8760 | Windows, macOS and Linux; multi-arch image |
 | fnOS | `.fpk` package | Installed from App Center |
 | Source | Python 3.10+ for the desktop app; Python 3.13 for the web service | Development and debugging |
@@ -80,13 +81,14 @@ Current version: **v1.6.0**
 
 - Release page: <https://github.com/mengmax99/yeyin-pdf/releases>
 - `YeyinPDF-v1.6.0.exe` — Windows portable build, double-click to run.
+- `yeyin-pdf_1.6.0_amd64.deb` — Linux desktop package (x86_64, Debian 13+ / Ubuntu 24.04+).
 - `pdfmosaic-1.6.0-docker.tar.gz` — Docker offline image.
 - `pdfmosaic.fpk` — fnOS package.
 
 **Gitee Releases (China mirror)**
 
 - Release page: <https://gitee.com/max-zzz99/yeyin-pdf/releases>
-- Provides `YeyinPDF-v1.6.0.exe` and `pdfmosaic.fpk`; faster downloads in mainland China.
+- Provides `YeyinPDF-v1.6.0.exe`, `yeyin-pdf_1.6.0_amd64.deb` and `pdfmosaic.fpk`; faster downloads in mainland China.
 - `pdfmosaic-1.6.0-docker.tar.gz` exceeds Gitee's 100 MB attachment limit; download it from GitHub Releases.
 - Code, release notes and GitHub stay in sync.
 
@@ -111,6 +113,23 @@ python pdf_mosaic_tool.py
 ```
 
 You can also double-click `启动.bat` (the Windows launcher). If `tkinterdnd2` is not installed, “Open PDF” still works.
+
+### Linux desktop (.deb)
+
+For x86_64 desktop systems on Debian 13 (trixie) or its derivatives, and Ubuntu 24.04 or newer (glibc 2.38+ and an X11 session are required). On older distributions such as Debian 12 or Ubuntu 22.04, use the Docker / Web version or run from source.
+
+1. Download `yeyin-pdf_1.6.0_amd64.deb` from the release page (about 78 MB).
+2. Install it:
+
+```bash
+sudo apt install ./yeyin-pdf_1.6.0_amd64.deb
+```
+
+3. Launch “Yeyin PDF” (shown as 页隐 PDF in Chinese locales) from the applications menu, or run `yeyin-pdf file.pdf` in a terminal. The first launch extracts to a temporary directory and takes a few seconds.
+4. The desktop app needs no login or access password; PDF passwords are only used when opening an encrypted PDF or enabling “Encrypt output”.
+5. Uninstall with `sudo apt remove yeyin-pdf`.
+
+The package installs the program to `/opt/yeyin-pdf/` and registers `/usr/bin/yeyin-pdf`, an application menu entry, icons in several sizes, and documentation under `/usr/share/doc/yeyin-pdf/`. To display PDFs whose Chinese fonts are not embedded, install `fonts-noto-cjk` (optional). Only amd64 is provided for now; arm64 needs to be packaged in an arm64 environment (or under QEMU user-mode emulation) following the Build section below.
 
 ### Docker / Web
 
@@ -395,7 +414,7 @@ docker run -d --name pdf-mosaic \
 4. Open <http://localhost:8760>. Change the port with `-p 8761:8760`; set the password with `-e PDFMOSAIC_PASSWORD=...`.
 5. You can also use `docker compose -f docker-compose.pull.yml up -d` or the Docker Hub version `docker compose -f docker-compose.dockerhub.yml up -d`; the commands are the same as on Windows.
 
-To run the native desktop window on macOS, run `python pdf_mosaic_tool.py` from source. The desktop build is currently Windows-only; macOS source runs are not officially packaged or verified.
+To run the native desktop window on macOS, run `python pdf_mosaic_tool.py` from source. Desktop packages are currently available for Windows and Linux (`.deb`, x86_64); macOS source runs are not officially packaged or verified.
 
 ### fnOS
 
@@ -436,10 +455,12 @@ Note: export rasterizes every page, so text becomes an image. This is what makes
 pdf_mosaic_tool.py     Desktop application
 desktop_i18n.py        Desktop translations and language switching (5 languages)
 pixel_theme.py         Pixel-art theme (Fusion Pixel font + ttk styles)
+页隐PDF-v1.6.0.spec    PyInstaller configuration (shared by the Windows and Linux desktop builds)
 assets/                Chinese watermark fonts, pixel font, icons
 web/                   Web / Docker server and frontend
 fnos/                  fnOS packaging project
-dist/                  Release artifacts (Windows portable build, Docker offline image)
+scripts/               Release scripts (Gitee README sync, Linux .deb packaging, …)
+dist/                  Release artifacts (Windows portable build, Linux .deb, Docker offline image)
 pdfmosaic.fpk          Built fnOS package
 ```
 
@@ -466,6 +487,18 @@ copy pdfmosaic.fpk ..\..\pdfmosaic.fpk
 ```
 
 The portable build is written to `dist\YeyinPDF-v1.6.0.exe`. The `--exclude-module` flags remove unused scientific libraries and reduce the size from about 176 MB to about 75 MB.
+
+The Linux desktop package (`.deb`) has to be built on Linux, since PyInstaller does not cross-compile. On Debian 13 x86_64, for example:
+
+```bash
+sudo apt-get install -y python3-venv python3-tk libpython3-dev binutils   # on Debian 13: python3.13-venv, python3-tk, libpython3.13, binutils
+python3 -m venv .build-venv
+.build-venv/bin/pip install -r requirements.txt pyinstaller
+.build-venv/bin/pyinstaller --clean --noconfirm 页隐PDF-v1.6.0.spec   # writes dist/页隐PDF-v1.6.0
+bash scripts/build_linux_deb.sh                                      # writes dist/yeyin-pdf_1.6.0_amd64.deb
+```
+
+`页隐PDF-v1.6.0.spec` uses the same dependencies, data files and excludes as the Windows build, and adds `PIL._tkinter_finder` and `PIL._imagingtk` to `hiddenimports` — without them the packaged app starts, but rendering a PDF preview fails because `ImageTk` cannot import its helper module. `scripts/build_linux_deb.sh` creates `/opt/yeyin-pdf/yeyin-pdf`, `/usr/bin/yeyin-pdf`, the application menu entry, hicolor icons and documentation; its `Depends: libc6 (>= 2.38)` reflects Debian 13's glibc, so adjust it when building on an older distribution.
 
 Maintainer instructions for Docker images, ACR/Gitee/Docker Hub credentials and repository sync are in [docs/RELEASING.md](docs/RELEASING.md) (in Chinese).
 

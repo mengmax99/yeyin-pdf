@@ -40,6 +40,7 @@ Voir le [README chinois](README.zh-CN.md#界面预览) pour les captures du bure
 | Plateforme | Distribution |
 | --- | --- |
 | Windows 10 / 11 | `.exe` portable en fichier unique, sans installation |
+| Linux (x86_64) | Paquet Debian `yeyin-pdf_1.6.0_amd64.deb` (Debian 13+ / Ubuntu 24.04+, X11) |
 | Docker / Web | Docker Compose ; accès au navigateur sur le port 8760 |
 | fnOS | Paquet `.fpk` installé depuis le centre d'applications |
 | Sources | Python 3.10+ pour le bureau ; Python 3.13 pour le service web |
@@ -52,9 +53,10 @@ Voir le [README chinois](README.zh-CN.md#界面预览) pour les captures du bure
 **Gitee Releases (miroir pour la Chine)**
 <https://gitee.com/max-zzz99/yeyin-pdf/releases>
 
-Gitee propose la version Windows et le paquet fnOS ; l'image Docker hors ligne dépasse la limite de 100 Mo des pièces jointes Gitee et reste disponible uniquement sur GitHub Releases.
+Gitee propose les versions Windows et Linux ainsi que le paquet fnOS ; l'image Docker hors ligne dépasse la limite de 100 Mo des pièces jointes Gitee et reste disponible uniquement sur GitHub Releases.
 
 - `YeyinPDF-v1.6.0.exe` — version portable Windows, double-clic pour lancer.
+- `yeyin-pdf_1.6.0_amd64.deb` — version bureau Linux (x86_64, Debian 13+ / Ubuntu 24.04+).
 - `pdfmosaic.fpk` — paquet fnOS.
 - `pdfmosaic-1.6.0-docker.tar.gz` — GitHub Releases uniquement.
 
@@ -66,6 +68,16 @@ Gitee propose la version Windows et le paquet fnOS ; l'image Docker hors ligne d
 2. Double-cliquez : aucune installation de Python n'est nécessaire.
 3. Si SmartScreen apparaît au premier lancement, choisissez « Informations complémentaires → Exécuter quand même ».
 4. Le thème et la langue sont mémorisés dans `%APPDATA%\YeYinPDF\`.
+
+### Linux (.deb)
+
+Pour les systèmes de bureau x86_64 sous Debian 13 (trixie) ou ses dérivés et Ubuntu 24.04 ou plus récent (glibc 2.38+ et session X11 requis) :
+
+```bash
+sudo apt install ./yeyin-pdf_1.6.0_amd64.deb
+```
+
+Lancez « Yeyin PDF » depuis le menu des applications ou `yeyin-pdf fichier.pdf` dans un terminal. Aucun mot de passe de connexion n'est demandé : les mots de passe PDF ne servent qu'à ouvrir un PDF chiffré ou à activer « Chiffrer la sortie ». Désinstallation : `sudo apt remove yeyin-pdf`. Pour les distributions plus anciennes (Debian 12, Ubuntu 22.04), utilisez la version Docker / Web ou les sources. Seule l'architecture amd64 est fournie ; l'arm64 doit être compilé dans un environnement arm64 (ou via l'émulation utilisateur QEMU), voir la section Compilation du [README chinois](README.zh-CN.md#构建).
 
 ### Docker / Web
 
@@ -122,6 +134,8 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed `
   --exclude-module matplotlib --exclude-module numba --exclude-module llvmlite `
   pdf_mosaic_tool.py
 ```
+
+Le paquet Linux `.deb` se construit sur une machine Linux (PyInstaller ne fait pas de compilation croisée) : `pyinstaller --clean --noconfirm 页隐PDF-v1.6.0.spec` puis `bash scripts/build_linux_deb.sh` ; détails dans le [README chinois](README.zh-CN.md#构建).
 
 ## Contribution
 

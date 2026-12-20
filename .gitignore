@@ -9,6 +9,7 @@ presets.json
 dist/
 build/
 *.spec
+!页隐PDF-v1.6.0.spec
 .playwright-mcp/
 web/_check.js
 .DS_Store

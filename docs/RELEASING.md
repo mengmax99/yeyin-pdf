@@ -8,6 +8,8 @@
 
 Windows 便携版、fnOS 包的构建命令见 [中文 README 的「构建」章节](../README.zh-CN.md#构建)。
 
+Linux 桌面版 `.deb` 需要在 Linux 上构建（PyInstaller 不支持交叉编译）：先在 Linux 上执行 `pyinstaller --clean --noconfirm 页隐PDF-v1.6.0.spec`，再执行 `bash scripts/build_linux_deb.sh`，输出 `dist/yeyin-pdf_<版本>_amd64.deb`；依赖与细节见同一章节。
+
 ## 2. 发布 Docker 镜像
 
 `web/publish.ps1` 负责构建并推送镜像，凭据只从环境变量读取，不写入脚本。
@@ -123,8 +125,11 @@ GitHub Actions 也可以自动镜像：在仓库 Secrets 添加 `GITEE_TOKEN`，
 两边的 Release 上传同一组产物：
 
 - `YeyinPDF-v1.6.0.exe`
+- `yeyin-pdf_1.6.0_amd64.deb`（Linux 桌面版，x86_64，Debian 13+ / Ubuntu 24.04+）
 - `pdfmosaic-1.6.0-docker.tar.gz`（GitHub 专用，Gitee 附件上限 100 MB）
 - `pdfmosaic.fpk`
+
+GitHub 上新上传附件后，向 `main` 推送或手动运行 `Mirror to Gitee` 工作流即可：它会同步 Release 说明，并把 Gitee 上尚缺、且不超过 100 MB 的附件自动补传到 Gitee Release。
 
 `fnpack` 官方文档：<https://developer.fnnas.com/docs/cli/fnpack/>
 

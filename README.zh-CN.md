@@ -7,7 +7,7 @@
 **语言 / Languages：** 简体中文 · [English](README.md) · [Français](README.fr.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
 ![Version](https://img.shields.io/badge/version-1.6.0-ef7d57)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Docker%20%7C%20fnOS-3476e8)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Docker%20%7C%20fnOS-3476e8)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-7764d9)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-support%20development-e05d7b)](#赞助)
 [![Gitee](https://gitee.com/max-zzz99/yeyin-pdf/badge/star.svg?theme=dark)](https://gitee.com/max-zzz99/yeyin-pdf)
@@ -20,7 +20,7 @@
 </p>
 
 **页隐**（取「隐于页」之意）是一款像素风界面的 PDF 隐私处理工具：在页面上框选打马赛克、按手机号/身份证号/邮箱/正则自动打码、添加文字或图片水印、压缩、AES-256 加密导出。
-同一套服务端同时提供 **Windows 桌面版**、**Docker / Web 版** 和 **飞牛 fnOS 安装包**。
+同一套引擎同时提供 **Windows 桌面版**、**Linux 桌面版（.deb）**、**Docker / Web 版** 和 **飞牛 fnOS 安装包**。
 
 当前版本：**v1.6.0**
 
@@ -71,13 +71,14 @@
 
 - 发布页：<https://github.com/mengmax99/yeyin-pdf/releases>
 - `YeyinPDF-v1.6.0.exe`：Windows 便携版，双击运行
+- `yeyin-pdf_1.6.0_amd64.deb`：Linux 桌面版（x86_64，Debian 13+ / Ubuntu 24.04+）
 - `pdfmosaic-1.6.0-docker.tar.gz`：Docker 离线镜像
 - `pdfmosaic.fpk`：飞牛 fnOS 安装包
 
 **Gitee Releases（国内镜像）**
 
 - 发布页：<https://gitee.com/max-zzz99/yeyin-pdf/releases>
-- 提供 `YeyinPDF-v1.6.0.exe` 与 `pdfmosaic.fpk`，国内下载更快
+- 提供 `YeyinPDF-v1.6.0.exe`、`yeyin-pdf_1.6.0_amd64.deb` 与 `pdfmosaic.fpk`，国内下载更快
 - `pdfmosaic-1.6.0-docker.tar.gz` 超过 Gitee 100 MB 附件上限，请从 GitHub Releases 下载
 - 代码、发布说明与 GitHub 保持同步
 
@@ -102,6 +103,23 @@ python pdf_mosaic_tool.py
 ```
 
 也可以双击 `启动.bat`。`tkinterdnd2` 未安装时仍可通过「打开 PDF」使用。
+
+### Linux 桌面版（.deb）
+
+适合 x86_64 的 Debian 13（trixie）及其衍生版、Ubuntu 24.04 及更新版本的桌面系统（需要 glibc 2.38 及以上和 X11 图形会话）。更早的发行版（如 Debian 12、Ubuntu 22.04）请使用 Docker / Web 版或从源码运行。
+
+1. 下载发布页中的 `yeyin-pdf_1.6.0_amd64.deb`（约 78 MB）。
+2. 安装：
+
+```bash
+sudo apt install ./yeyin-pdf_1.6.0_amd64.deb
+```
+
+3. 从应用菜单打开「页隐 PDF / Yeyin PDF」，或在终端执行 `yeyin-pdf 文件名.pdf`。首次启动会先解压到临时目录，等待几秒即可。
+4. 桌面版不需要登录口令；只有打开已加密的 PDF 或勾选「输出加密」时才会用到 PDF 密码。
+5. 卸载：`sudo apt remove yeyin-pdf`。
+
+安装包把程序放在 `/opt/yeyin-pdf/`，并提供 `/usr/bin/yeyin-pdf`、应用菜单项与各尺寸图标。需要显示未嵌入中文字体的 PDF 时，可另外安装 `fonts-noto-cjk`（可选）。目前只提供 amd64 版；arm64 需在 arm64 环境（或用 QEMU 用户态模拟）中按下方「构建」章节自行打包。
 
 ### Docker / Web 版
 
@@ -385,7 +403,7 @@ docker run -d --name pdf-mosaic \
 4. 浏览器打开 <http://localhost:8760>。改端口用 `-p 8761:8760`，口令通过 `-e PDFMOSAIC_PASSWORD=...` 设置。
 5. 也可以使用上面的 `docker compose -f docker-compose.pull.yml up -d` 或 Docker Hub 版 `docker compose -f docker-compose.dockerhub.yml up -d`，macOS 与 Windows 命令相同。
 
-如果需要在 macOS 上运行原生桌面窗口，可以从源码执行 `python pdf_mosaic_tool.py`；桌面版目前只提供 Windows 便携包，macOS 源码运行未做官方打包与验证。
+如果需要在 macOS 上运行原生桌面窗口，可以从源码执行 `python pdf_mosaic_tool.py`；桌面安装包目前提供 Windows 便携版与 Linux `.deb`（x86_64），macOS 源码运行未做官方打包与验证。
 
 ### 飞牛 fnOS
 
@@ -424,10 +442,12 @@ PDFMOSAIC_PASSWORD= .venv/bin/python app.py
 pdf_mosaic_tool.py     桌面版主程序
 desktop_i18n.py        桌面版五语言文案与切换
 pixel_theme.py         像素风主题（Fusion Pixel 字体 + ttk 样式）
+页隐PDF-v1.6.0.spec    PyInstaller 打包配置（Windows 便携版与 Linux 桌面版共用）
 assets/                水印中文字体、像素字体、图标
 web/                   Web / Docker 服务端与前端
 fnos/                  飞牛 fnOS 打包工程
-dist/                  发布产物（Windows 便携版、Docker 离线镜像）
+scripts/               发布与同步脚本（Gitee README 同步、Linux .deb 打包等）
+dist/                  发布产物（Windows 便携版、Linux .deb、Docker 离线镜像）
 pdfmosaic.fpk          构建好的 fnOS 安装包
 ```
 
@@ -454,6 +474,18 @@ copy pdfmosaic.fpk ..\..\pdfmosaic.fpk
 ```
 
 便携版输出为 `dist\YeyinPDF-v1.6.0.exe`。上面的 `--exclude-module` 排除了未使用的科学计算库，可把体积从约 176 MB 降到约 75 MB。
+
+Linux 桌面版（`.deb`）需要在 Linux 上构建（PyInstaller 不支持交叉编译），以 Debian 13 x86_64 为例：
+
+```bash
+sudo apt-get install -y python3-venv python3-tk libpython3-dev binutils   # Debian 13 上对应 python3.13-venv、python3-tk、libpython3.13、binutils
+python3 -m venv .build-venv
+.build-venv/bin/pip install -r requirements.txt pyinstaller
+.build-venv/bin/pyinstaller --clean --noconfirm 页隐PDF-v1.6.0.spec   # 输出 dist/页隐PDF-v1.6.0
+bash scripts/build_linux_deb.sh                                      # 输出 dist/yeyin-pdf_1.6.0_amd64.deb
+```
+
+`页隐PDF-v1.6.0.spec` 与 Windows 便携版使用相同的依赖、数据文件与排除项，并把 `PIL._tkinter_finder`、`PIL._imagingtk` 加入 `hiddenimports`——缺少它们时打包后的程序能启动，但打开 PDF 渲染预览会因 `ImageTk` 找不到模块而报错。`scripts/build_linux_deb.sh` 负责生成 `/opt/yeyin-pdf/yeyin-pdf`、`/usr/bin/yeyin-pdf`、应用菜单项、hicolor 图标与文档；包内 `Depends: libc6 (>= 2.38)` 对应 Debian 13 的 glibc，在更旧的发行版上构建时请按实际 glibc 版本调整。
 
 维护者发布 Docker 镜像、配置 ACR/Gitee/Docker Hub 凭据与同步仓库的流程，见 [docs/RELEASING.md](docs/RELEASING.md)。
 
@@ -502,7 +534,7 @@ copy pdfmosaic.fpk ..\..\pdfmosaic.fpk
 
 ## English summary
 
-Yeyin PDF is a local-first PDF privacy tool with a pixel-art interface: mosaic selection, automatic redaction, text/image watermarks, compression, and AES-256 encrypted export. It runs on Windows as a portable `.exe`, as a Docker / Web service, and as a fnOS package. No cloud, no telemetry; passwords stay in memory. See [README.md](README.md) for the full English documentation.
+Yeyin PDF is a local-first PDF privacy tool with a pixel-art interface: mosaic selection, automatic redaction, text/image watermarks, compression, and AES-256 encrypted export. It runs on Windows as a portable `.exe`, on Linux (x86_64) as a `.deb` package, as a Docker / Web service, and as a fnOS package. No cloud, no telemetry; passwords stay in memory. See [README.md](README.md) for the full English documentation.
 
 ---
 
