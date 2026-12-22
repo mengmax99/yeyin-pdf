@@ -8,8 +8,12 @@ from __future__ import annotations
 
 import ctypes
 import os
+import queue
 import shutil
 import sys
+import threading
+import time
+import webbrowser
 from pathlib import Path
 
 import tkinter as tk
@@ -19,6 +23,7 @@ from tkinter import filedialog, ttk
 from PIL import Image, ImageTk
 
 import desktop_i18n as i18n
+import update_check
 
 APP_DIR = Path(__file__).resolve().parent
 FONT_FILE = APP_DIR / "assets" / "fonts" / "FusionPixel12.ttf"
@@ -746,7 +751,10 @@ class AboutWindow(tk.Toplevel):
         super().__init__(parent)
         self.withdraw()
         self._drag = None
+        self._version = version
         self._photos: list = []
+        self._checking_update = False
+        self._update_queue = None
         _soften_text(self)
 
         try:
@@ -849,6 +857,14 @@ class AboutWindow(tk.Toplevel):
 
         actions = tk.Frame(body, bg=PANEL)
         actions.pack(fill="x", pady=(12, 0))
+        self._check_btn = ttk.Button(actions, text=i18n.t("检查更新"),
+                                     command=self._check_update)
+        self._check_btn.pack(side="left")
+        auto_state = update_check.load_state().get("auto", True)
+        self._auto_var = tk.BooleanVar(value=bool(auto_state))
+        ttk.Checkbutton(actions, text=i18n.t("启动时自动检查更新"),
+                        variable=self._auto_var, style="Card.TCheckbutton",
+                        command=self._toggle_auto).pack(side="left", padx=(12, 0))
         ttk.Button(actions, text=i18n.t("关闭"), style="Accent.TButton",
                    command=self._close).pack(side="right")
 
@@ -887,6 +903,72 @@ class AboutWindow(tk.Toplevel):
         dx, dy = self._drag
         self.geometry(f"+{event.x_root - dx}+{event.y_root - dy}")
 
+    def _toggle_auto(self):
+        state = update_check.load_state()
+        state["auto"] = bool(self._auto_var.get())
+        update_check.save_state(state)
+
+    def _check_update(self):
+        if self._checking_update:
+            return
+        self._checking_update = True
+        self._check_btn.configure(text=i18n.t("正在检查更新…"), state="disabled")
+        self._update_queue = queue.Queue()
+
+        def work():
+            try:
+                result = update_check.check(self._version)
+            except Exception:
+                result = {"ok": False, "current": self._version}
+            self._update_queue.put(result)
+
+        threading.Thread(target=work, daemon=True).start()
+        self.after(100, self._poll_check_update)
+
+    def _poll_check_update(self):
+        if not self.winfo_exists():
+            return
+        try:
+            result = self._update_queue.get_nowait()
+        except queue.Empty:
+            self.after(100, self._poll_check_update)
+            return
+        self._checking_update = False
+        self._check_btn.configure(text=i18n.t("检查更新"), state="normal")
+        self._finish_check_update(result)
+
+    def _finish_check_update(self, result):
+        state = update_check.load_state()
+        state["last_check"] = time.time()
+        update_check.save_state(state)
+        if not result.get("ok"):
+            PixelDialog(self, i18n.t("检查更新失败"),
+                        i18n.t("无法连接更新服务器，请检查网络后重试。"),
+                        kind="error").show()
+            self._regrab()
+            return
+        if not result.get("has_update"):
+            PixelDialog(self, i18n.t("已是最新版本"),
+                        i18n.t("当前版本 v{version} 已是最新版本。").format(
+                            version=self._version),
+                        kind="info").show()
+            self._regrab()
+            return
+        win = UpdateAvailableWindow(self, result, on_skip=self._skip_version)
+        self.wait_window(win)
+        self._regrab()
+
+    def _regrab(self):
+        try:
+            self.grab_set()
+        except tk.TclError:
+            pass
+
+    def _skip_version(self, version: str):
+        state = update_check.load_state()
+        state["skipped"] = version
+        update_check.save_state(state)
+
     def _show_qr(self, path: Path, name: str):
         win = QrZoomWindow(self, path, name)
         self.wait_window(win)
@@ -894,6 +976,131 @@ class AboutWindow(tk.Toplevel):
             self.grab_set()
         except tk.TclError:
             pass
+
+    def _close(self):
+        try:
+            self.grab_release()
+        except tk.TclError:
+            pass
+        self.destroy()
+
+
+class UpdateAvailableWindow(tk.Toplevel):
+    """发现新版本：显示发布日期、更新说明，以及下载 / 跳过按钮。"""
+
+    def __init__(self, parent, info: dict, on_skip=None):
+        super().__init__(parent)
+        self.withdraw()
+        self._drag = None
+        self._info = info
+        self._on_skip = on_skip
+        _soften_text(self)
+
+        try:
+            self.transient(parent)
+        except tk.TclError:
+            pass
+        self.overrideredirect(True)
+        self.configure(bg=BORDER_DARK)
+
+        outer = tk.Frame(self, bg=PANEL, highlightthickness=2,
+                         highlightbackground=ACCENT_LIGHT, bd=0)
+        outer.pack(fill="both", expand=True, padx=(0, 7), pady=(0, 7))
+
+        bar = tk.Frame(outer, bg=PANEL)
+        bar.pack(fill="x")
+        version = info.get("version") or ""
+        tk.Label(bar,
+                 text=i18n.t("发现新版本 v{version}").format(version=version),
+                 bg=PANEL, fg=ACCENT_LIGHT, anchor="w",
+                 font=font("head")).pack(side="left", padx=14, pady=(10, 4))
+        ttk.Button(bar, text="×", width=3,
+                   command=self._close).pack(side="right", padx=6, pady=6)
+
+        body = tk.Frame(outer, bg=PANEL)
+        body.pack(fill="both", expand=True, padx=16, pady=12)
+
+        meta = i18n.t("当前版本 v{current} → 最新版本 v{latest}").format(
+            current=info.get("current", ""), latest=version)
+        published = info.get("published") or ""
+        if published:
+            meta += "   ·   " + i18n.t("发布日期：{date}").format(date=published)
+        tk.Label(body, text=meta, bg=PANEL, fg=MUTED, anchor="w",
+                 font=font("small")).pack(fill="x")
+
+        tk.Label(body, text=i18n.t("更新说明"), bg=PANEL, fg=ACCENT_LIGHT,
+                 anchor="w", font=font("head")).pack(fill="x", pady=(10, 4))
+
+        notes_box = tk.Frame(body, bg=PANEL)
+        notes_box.pack(fill="both", expand=True)
+        notes = tk.Text(notes_box, height=11, width=54, wrap="word",
+                        bg=INPUT, fg=TEXT, insertbackground=TEXT, bd=0,
+                        highlightthickness=2, highlightbackground=BORDER,
+                        font=font("small"), padx=8, pady=6)
+        scroll = ttk.Scrollbar(notes_box, orient="vertical",
+                               command=notes.yview)
+        notes.configure(yscrollcommand=scroll.set)
+        notes.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="right", fill="y")
+        notes.insert("1.0", info.get("notes") or i18n.t("暂无更新说明"))
+        notes.configure(state="disabled")
+
+        actions = tk.Frame(body, bg=PANEL)
+        actions.pack(fill="x", pady=(12, 0))
+        ttk.Button(actions, text=i18n.t("前往下载"), style="Accent.TButton",
+                   command=self._download).pack(side="right")
+        if on_skip is not None:
+            ttk.Button(actions, text=i18n.t("跳过此版本"),
+                       command=self._skip).pack(side="right", padx=(0, 8))
+        ttk.Button(actions, text=i18n.t("关闭"), command=self._close).pack(
+            side="right", padx=(0, 8))
+
+        self.bind("<Escape>", lambda _e: self._close())
+        bar.bind("<ButtonPress-1>", self._drag_start)
+        bar.bind("<B1-Motion>", self._drag_move)
+
+        self.update_idletasks()
+        w = max(self.winfo_reqwidth(), 580)
+        h = self.winfo_reqheight()
+        self.geometry(f"{w}x{h}")
+        self.update_idletasks()
+        if parent is not None and parent.winfo_viewable():
+            x = parent.winfo_rootx() + (parent.winfo_width() - w) // 2
+            y = parent.winfo_rooty() + (parent.winfo_height() - h) // 2
+        else:
+            x = (self.winfo_screenwidth() - w) // 2
+            y = (self.winfo_screenheight() - h) // 2
+        self.geometry(f"+{max(0, x)}+{max(0, y)}")
+        self.deiconify()
+        self.lift()
+        try:
+            self.grab_set()
+        except tk.TclError:
+            pass
+        self.focus_force()
+
+    def _drag_start(self, event):
+        self._drag = (event.x_root - self.winfo_x(),
+                      event.y_root - self.winfo_y())
+
+    def _drag_move(self, event):
+        if self._drag is None:
+            return
+        dx, dy = self._drag
+        self.geometry(f"+{event.x_root - dx}+{event.y_root - dy}")
+
+    def _download(self):
+        url = self._info.get("url") or ""
+        if url:
+            try:
+                webbrowser.open(url)
+            except Exception:
+                pass
+
+    def _skip(self):
+        if self._on_skip is not None:
+            self._on_skip(self._info.get("version") or "")
+        self._close()
 
     def _close(self):
         try:

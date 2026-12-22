@@ -21,6 +21,7 @@
 - 导出/压缩可选择保存位置：支持浏览器「另存为」（Chrome/Edge 等安全上下文）或回退为默认下载，成功后有像素风提示；确认、密码输入等提示同样为像素风
 - 多语言界面（中文 / English / Français / 한국어 / 日本語）与白天/夜间主题
 - 「关于」页展示版本、开源许可与赞助渠道；登录页同样支持主题与语言
+- 更新检查：「关于」页提供「检查更新」按钮与「启动时自动检查更新」开关，启动后 24 小时内至多自动检查一次；`/api/update/check` 以 GitHub Releases 为主、Gitee Releases 为备用，只读取公开版本信息，不上传任何文件或用户数据
 
 ## Docker
 
@@ -40,5 +41,5 @@ python -m venv .venv
 PDFMOSAIC_PASSWORD= .venv/bin/python app.py
 ```
 
-改完代码后同步 `app.py`、`templates/`、`assets/` 到 `../fnos/pdfmosaic/app/server/`，
+改完代码后同步 `app.py`、`update_check.py`、`templates/`、`assets/` 到 `../fnos/pdfmosaic/app/server/`，
 再按 `../fnos/README.md` 重新打包 fpk。

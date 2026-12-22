@@ -33,6 +33,7 @@ Voir le [README chinois](README.zh-CN.md#界面预览) pour les captures du bure
 - **Export rasterisé :** 150 / 200 / 300 DPI ; le texte masqué est gravé dans les pixels et ne peut plus être copié.
 - **Cinq langues :** 简体中文, English, Français, 한국어, 日本語 ; le changement de langue conserve le document ouvert, la page, les sélections et les réglages.
 - **Thèmes clair et sombre :** le bureau et le web partagent la même palette pixel art et la même disposition.
+- **Vérification des mises à jour :** la page « À propos » propose « Vérifier les mises à jour » et « Vérifier les mises à jour au démarrage » ; seules les informations publiques des releases GitHub / Gitee sont lues, aucun fichier n'est envoyé, et la vérification automatique peut être désactivée.
 - **Entièrement local :** aucun API cloud, aucune télémétrie ; les mots de passe restent en mémoire et ne sont jamais écrits sur disque ni dans les journaux.
 
 ## Plateformes

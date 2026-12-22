@@ -13,6 +13,7 @@ import queue
 import re
 import sys
 import threading
+import time
 import traceback
 from dataclasses import dataclass
 
@@ -24,6 +25,7 @@ from PIL import Image, ImageColor, ImageDraw, ImageFont, ImageTk
 
 import pixel_theme
 import desktop_i18n as i18n
+import update_check
 
 try:
     from pypdf import PdfReader, PdfWriter
@@ -514,6 +516,9 @@ class App:
         self._status = ("就绪", {})
         self._author_shown = True
         self._tagline_shown = True
+        self._update_queue = queue.Queue()
+        self._update_checking = False
+        self._update_polling = False
 
         self._build_ui()
         self._bind_traces()
@@ -532,6 +537,7 @@ class App:
             if hasattr(widget, "_i18n_key"):
                 del widget._i18n_key
         self.apply_language()
+        self.root.after(3000, self._auto_check_update)
 
     # ---------- UI ----------
 
@@ -896,6 +902,60 @@ class App:
 
     def show_about(self):
         pixel_theme.AboutWindow(self.root, APP_VERSION, APP_AUTHOR)
+
+    def _auto_check_update(self):
+        state = update_check.load_state()
+        if not state.get("auto", True):
+            return
+        if time.time() - float(state.get("last_check") or 0) < 24 * 3600:
+            return
+        self._start_update_check()
+
+    def _start_update_check(self):
+        if self._update_checking:
+            return
+        self._update_checking = True
+
+        def work():
+            try:
+                result = update_check.check(APP_VERSION)
+            except Exception:
+                result = {"ok": False, "current": APP_VERSION}
+            self._update_queue.put(result)
+
+        threading.Thread(target=work, daemon=True).start()
+        if not self._update_polling:
+            self._update_polling = True
+            self.root.after(100, self._poll_update)
+
+    def _poll_update(self):
+        try:
+            while True:
+                result = self._update_queue.get_nowait()
+                self._finish_update_check(result)
+        except queue.Empty:
+            pass
+        if self._update_checking:
+            self.root.after(100, self._poll_update)
+        else:
+            self._update_polling = False
+
+    def _finish_update_check(self, result):
+        self._update_checking = False
+        state = update_check.load_state()
+        state["last_check"] = time.time()
+        update_check.save_state(state)
+        if not result.get("ok") or not result.get("has_update"):
+            return
+        if result.get("version") == state.get("skipped"):
+            return
+
+        def skip(version):
+            cur = update_check.load_state()
+            cur["skipped"] = version
+            update_check.save_state(cur)
+
+        pixel_theme.UpdateAvailableWindow(self.root, result, on_skip=skip)
 
     def _add_slider(self, parent, label, var, lo, hi, fmt):
         row = ttk.Frame(parent)

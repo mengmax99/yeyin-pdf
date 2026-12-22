@@ -12,7 +12,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -i ${PIP_INDEX_URL} -r requirements.txt
 
-COPY app.py .
+COPY app.py update_check.py .
 COPY LICENSE THIRD_PARTY_NOTICES.md ./
 COPY templates ./templates
 COPY assets ./assets

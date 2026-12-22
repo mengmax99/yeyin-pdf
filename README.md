@@ -36,6 +36,7 @@ Current version: **v1.6.0**
 - **Import validation and save location:** non-PDF or damaged files produce a clear error. Desktop export/compression offers a path field and “Browse…”; the web version uses the browser's “Save as” in a secure context, or falls back to a normal download. Success is confirmed with a pixel-art dialog or toast.
 - **Languages and themes:** desktop and web both support 简体中文, English, Français, 한국어 and 日本語; the UI, status messages, errors and dialogs switch together. On desktop, switching language keeps the open document, page number, selections and all settings, and the choice is remembered. Both versions offer light and dark themes; desktop also has an About dialog (version, AGPL, sponsor QR codes) aligned with the web layout.
 - **About and sponsorship:** both desktop and web provide an About page with the version, open-source licence and WeChat Pay / Alipay / Afdian QR codes; click a single QR code to enlarge it.
+- **Update check:** desktop and web both provide “Check for updates” and “Check for updates on startup” in the About page. The app checks once after startup, at most once every 24 hours, and stays silent if the check fails. When a newer version is found, it shows the version, release date and release notes, with buttons to open the GitHub / Gitee release for download or to skip that version. Release data comes from GitHub Releases, falling back to Gitee Releases.
 - **Fully local:** no cloud API and no telemetry; passwords are used only in memory and are never written to logs or disk.
 
 ## Interface preview
@@ -455,6 +456,7 @@ Note: export rasterizes every page, so text becomes an image. This is what makes
 pdf_mosaic_tool.py     Desktop application
 desktop_i18n.py        Desktop translations and language switching (5 languages)
 pixel_theme.py         Pixel-art theme (Fusion Pixel font + ttk styles)
+update_check.py        Update checking (shared by desktop and web; reads GitHub / Gitee Releases)
 页隐PDF-v1.6.0.spec    PyInstaller configuration (shared by the Windows and Linux desktop builds)
 assets/                Chinese watermark fonts, pixel font, icons
 web/                   Web / Docker server and frontend
@@ -507,6 +509,7 @@ Maintainer instructions for Docker images, ACR/Gitee/Docker Hub credentials and 
 ## Privacy and security
 
 - All PDF processing happens on your machine or your own NAS; nothing is uploaded to a server.
+- Update checks only read public release metadata from GitHub Releases (falling back to Gitee Releases). No files or user data are uploaded, and automatic checks can be turned off in the About page.
 - Open and export passwords are kept only in memory. Encrypted exports use AES-256 and are reopened and verified before saving.
 - Remember your PDF password: it cannot be recovered, and a lost password means the file cannot be opened.
 

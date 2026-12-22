@@ -21,16 +21,20 @@ from flask import (Flask, jsonify, redirect, render_template, request,
                    send_file, send_from_directory, session)
 from PIL import Image, ImageColor, ImageDraw, ImageFont
 
+import update_check
+
 try:
     from pypdf import PdfReader, PdfWriter
 except Exception:
     PdfReader = None
     PdfWriter = None
 
+APP_VERSION = "1.6.0"
 PREVIEW_LONG_EDGE = 3000
 PREVIEW_CACHE_PAGES = 6
 SESSION_TTL = 6 * 3600
 MAX_PAGES = 300
+UPDATE_CACHE_TTL = 600
 
 COMPRESS_LEVELS = {
     "lossless": None,
@@ -140,7 +144,7 @@ def _require_auth():
 def login_page():
     if not APP_PASSWORD:
         return redirect("/")
-    return render_template("login.html", error_code=None)
+    return render_template("login.html", error_code=None, app_version=APP_VERSION)
 
 
 @app.post("/login")
@@ -151,7 +155,8 @@ def login_post():
     if hmac.compare_digest(pw, APP_PASSWORD):
         session["auth"] = True
         return redirect("/")
-    return render_template("login.html", error_code="login_wrong")
+    return render_template("login.html", error_code="login_wrong",
+                           app_version=APP_VERSION)
 
 
 SESSIONS = {}
@@ -552,7 +557,31 @@ def _locked_response(s):
 
 @app.get("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", app_version=APP_VERSION)
+
+
+_UPDATE_CACHE = {"time": 0.0, "data": None}
+_UPDATE_LOCK = threading.Lock()
+
+
+def _update_status(force=False):
+    now = time.time()
+    with _UPDATE_LOCK:
+        cached = _UPDATE_CACHE["data"]
+        if (not force and cached is not None
+                and now - _UPDATE_CACHE["time"] < UPDATE_CACHE_TTL):
+            return cached
+    data = update_check.check(APP_VERSION, timeout=5)
+    with _UPDATE_LOCK:
+        _UPDATE_CACHE["time"] = time.time()
+        _UPDATE_CACHE["data"] = data
+    return data
+
+
+@app.get("/api/update/check")
+def api_update_check():
+    force = request.args.get("force") == "1"
+    return jsonify(_update_status(force=force))
 
 
 @app.get("/assets/<path:filename>")
