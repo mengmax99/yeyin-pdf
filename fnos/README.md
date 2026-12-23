@@ -15,7 +15,10 @@
 产生损坏文件。
 
 Web 界面支持中文、English、Français、한국어、日本語切换，提供白天/夜间主题；头部「关于」
-页展示版本、开源许可与赞助渠道，点击任意一张收款码可单独放大，登录页同样适用。PDF 导入后默认整页显示，底部缩放
+页展示版本、开源许可与赞助渠道，点击任意一张收款码可单独放大，登录页同样适用。「关于」页
+还提供「检查更新」按钮与「启动时自动检查更新」开关：启动后自动检查一次（24 小时内不重复，
+可在「关于」页关闭），以 GitHub Releases 为主、Gitee Releases 为备用，只读取公开版本信息，
+发现新版本时可查看更新说明并前往下载或跳过此版本。PDF 导入后默认整页显示，底部缩放
 工具栏支持 − / +、整页适应和宽度适应。导入非 PDF 或损坏文件会显示像素风错误提示；
 导出/压缩时浏览器支持「另存为」可选择保存位置（否则回退为默认下载），成功后有像素风提示。
 
@@ -72,6 +75,21 @@ cd fnos/pdfmosaic
 fnpack build --nosign          # 本地调试包（未签名）
 ```
 
-`fnpack` 官方下载：https://developer.fnnas.com/docs/cli/fnpack/
+`fnpack` 官方下载与说明：https://developer.fnnas.com/docs/cli/fnpack/
 
-说明：`--nosign` 生成的包仅用于本地安装，不能上架应用中心；正式发布需要开发者证书签名。
+说明：`--nosign` 生成的包仅用于本地安装，不能上架应用中心；正式发布需要开发者证书签名：
+
+```bash
+# 1. 生成私钥与 CSR（在独立目录中执行，只上传 developer.csr，勿泄露 developer.key）
+openssl req -new -newkey rsa:2048 -nodes -keyout developer.key -out developer.csr \
+  -subj "/CN=fnOS Development/O=fnOS/OU=P1"
+# 2. 在开发者中心（https://developer.fnnas.com/console）「开发者证书管理」上传 CSR，
+#    审核签发后下载证书 developer.crt
+# 3. 导入证书并签名打包
+fnpack cert import -key ./developer.key -crt ./developer.crt
+fnpack cert status
+fnpack build
+```
+
+签名包生成后不再修改包内文件；上架流程（开发者中心创建应用 → 上传 `.fpk` → 等待解析 → 提交审核 → 发布上线）见
+<https://developer.fnnas.com/docs/quick-started/publish-application/>。

@@ -10,7 +10,15 @@
 - 主题切换按钮改为像素太阳/月亮图标，完整显示不再裁切；桌面版关闭 Windows ClearType 彩色边缘，浅色主题文字不再发绿；关于页三张赞助码放大到 200px，许可/技术信息改用正文色。
 - 修复启动后空白页提示文字被画在左上角的问题；Windows 便携版 exe 重新打包并排除未使用的科学计算库，体积约 75 MB。
 - Docker 新增直接拉取与离线镜像两种部署方式：提供 `docker-compose.pull.yml`、GHCR / 阿里云 ACR 发布脚本与 `dist/pdfmosaic-1.6.0-docker.tar.gz`（约 141 MB）；本地构建支持基础镜像与 PyPI 国内加速，宿主机端口可用 `PDFMOSAIC_PORT` 修改。
+- 正式发布容器镜像：`ghcr.io/mengmax99/pdf-mosaic-tool:1.6.0` 与 `crpi-5sck4bz4mp304mpj.cn-hangzhou.personal.cr.aliyuncs.com/mengmax99/pdf-mosaic-tool:1.6.0`，含 `latest`，支持 linux/amd64 与 linux/arm64，公开可匿名拉取；新增 Docker Hub `docker.io/mengmax99/pdf-mosaic-tool:1.6.0` 与 `latest`，三个仓库同 digest。
+- README 新增 macOS Docker Desktop 安装与运行说明；维护者发布、ACR/Gitee/Docker Hub 凭据与同步流程移至 `docs/RELEASING.md`；GitHub 首页改为英文 `README.md` 并保留「Project growth」热图，中文完整版为 `README.zh-CN.md`，Gitee 通过 `README.osc.md` 显示不含热图的中文版本。
+- 英文 `README.md` 由概览扩充为完整文档：包含界面截图、Windows/Docker/macOS/fnOS 安装、环境变量与端口、构建、隐私、赞助与热图。
+- 新增 `web/docker-compose.dockerhub.yml`，默认使用 Docker Hub 镜像 `docker.io/mengmax99/pdf-mosaic-tool:1.6.0`，可直接拉取启动；中英文 README 同步补充 Docker Hub 专用部署方式。
+- 同步发布 Gitee 仓库 `max-zzz99/yeyin-pdf` 与 Release `v1.6.0`（exe + fpk + Linux deb）；Docker 离线包超过 Gitee 100 MB 附件上限，保留在 GitHub 与 ACR；Gitee Release 的附件（含 Linux deb）需从国内网络上传，`gitee-mirror` 工作流只同步代码、README 与 Release 说明。
+- 新增 Linux 桌面版安装包 `yeyin-pdf_1.6.0_amd64.deb`（约 78 MB，2026-12-20 补充）：在 Debian 13 上由源码用 PyInstaller 构建，适用于 x86_64 的 Debian 13+ / Ubuntu 24.04+（glibc ≥ 2.38）桌面系统；安装后提供 `/opt/yeyin-pdf/yeyin-pdf`、`/usr/bin/yeyin-pdf`、应用菜单项（页隐 PDF / Yeyin PDF）与 hicolor 图标。桌面版本地运行、无登录口令，只有打开加密 PDF 或启用「输出加密」时才使用 PDF 密码。
+- 新增 `scripts/build_linux_deb.sh`（`dpkg-deb --root-owner-group` 打包脚本）与 `页隐PDF-v1.6.0.spec`（PyInstaller 配置，Windows 与 Linux 共用）；spec 的 `hiddenimports` 加入 `PIL._tkinter_finder`、`PIL._imagingtk`，修复打包版打开 PDF 渲染预览时 `ImageTk` 报错的问题。README 五语言同步补充 Linux 桌面版安装与构建说明。
 - Web、Docker 与飞牛 fnOS 安装包同步升级至 1.6.0，重新打包 `pdfmosaic.fpk`。
+- 新增更新检查（桌面版与 Web 端）：启动后自动检查一次（24 小时内不重复，可在「关于」页关闭），「关于」页新增「检查更新」按钮；以 GitHub Releases 为主、Gitee Releases 为备用，仅读取公开版本信息，不上传任何文件或用户数据；发现新版本时显示版本号、发布日期与更新说明，可前往下载或跳过此版本。Web 端新增 `/api/update/check`（10 分钟内存缓存，手动检查加 `?force=1` 强制刷新），页面版本号改由服务端 `APP_VERSION` 注入；fnOS 服务端与 Docker 镜像文件清单同步更新。
 
 ## v1.5.0（2026-12-12）
 
